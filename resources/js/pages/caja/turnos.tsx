@@ -1,4 +1,5 @@
-import { History } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { History, ScanLine } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { urlsCaja } from '@/components/caja/api';
 import { CortePanel } from '@/components/caja/corte-dialogo';
@@ -9,6 +10,7 @@ import { Paginacion } from '@/components/sistema/paginacion';
 import type { ColumnDef } from '@/components/sistema/tabla-datos';
 import { TablaDatos } from '@/components/sistema/tabla-datos';
 import { Vacio } from '@/components/sistema/vacio';
+import { Button } from '@/components/ui/button';
 import { formatoFechaHora, formatoMoneda } from '@/lib/formato';
 import { usePermisos } from '@/lib/permisos';
 import { cn } from '@/lib/utils';
@@ -140,6 +142,14 @@ export default function Turnos({ turnos, filtros, todos }: Props) {
                     todos
                         ? 'Turnos de todos los cajeros con su corte.'
                         : 'Tus turnos de caja y sus cortes.'
+                }
+                acciones={
+                    <Button asChild>
+                        <Link href={urlsCaja.caja}>
+                            <ScanLine aria-hidden="true" />
+                            Ir al punto de venta
+                        </Link>
+                    </Button>
                 }
             />
             <TablaDatos

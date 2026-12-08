@@ -119,7 +119,7 @@ export default function TiposDocumento({
         <>
             <EncabezadoPagina
                 titulo="Documentos que se piden"
-                descripcion="Define qué documentos forman un expediente completo. Los obligatorios cuentan para el avance; los que tienen vigencia avisan cuando vencen."
+                descripcion="Qué documentos forman un expediente completo."
                 migas={[
                     { titulo: 'Expedientes', href: '/expedientes' },
                     { titulo: 'Catálogo' },
@@ -127,13 +127,14 @@ export default function TiposDocumento({
                 debajo={<NavExpedientes />}
             />
 
-            <div className="grid gap-8 xl:grid-cols-2">
+            <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
                 {GRUPOS.filter((g) => tieneModulo(g.modulo)).map((g) => {
                     const lista = tipos.filter((t) => t.aplica_a === g.clave);
 
                     return (
                         <section
                             key={g.clave}
+                            className="min-w-0"
                             aria-labelledby={`grupo-${g.clave}`}
                         >
                             <div className="mb-3 flex items-center justify-between gap-3">

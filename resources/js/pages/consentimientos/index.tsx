@@ -395,7 +395,7 @@ export default function Consentimientos({
                         descripcion={
                             filtros.buscar || filtros.estado
                                 ? 'Prueba con otro filtro o búsqueda.'
-                                : 'Cuando inscribas alumnos aparecerán aquí con el estado de su consentimiento.'
+                                : 'Los alumnos inscritos aparecerán aquí.'
                         }
                     />
                 }

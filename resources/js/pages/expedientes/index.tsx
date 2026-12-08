@@ -1,5 +1,11 @@
 import { Link, router } from '@inertiajs/react';
-import { Briefcase, Camera, FileCheck2, GraduationCap } from 'lucide-react';
+import {
+    Briefcase,
+    Camera,
+    FileCheck2,
+    FileText,
+    GraduationCap,
+} from 'lucide-react';
 import { useState } from 'react';
 import { NavExpedientes } from '@/components/expedientes/nav-expedientes';
 import type { DocumentoExpediente } from '@/components/expedientes/tipos';
@@ -119,13 +125,17 @@ export default function PanelExpedientes({
             header: 'Documento',
             meta: { etiqueta: 'Documento', fija: true },
             cell: ({ row }) => (
-                <div className="flex min-w-0 items-center gap-2.5">
-                    {row.original.origen === 'camara' && (
-                        <Camera
-                            className="size-3.5 shrink-0 text-muted-foreground"
-                            aria-label="Foto con cámara"
-                        />
-                    )}
+                <div className="flex min-w-0 items-center gap-3">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
+                        {row.original.origen === 'camara' ? (
+                            <Camera
+                                className="size-4"
+                                aria-label="Foto con cámara"
+                            />
+                        ) : (
+                            <FileText className="size-4" aria-hidden="true" />
+                        )}
+                    </span>
                     <span className="truncate font-medium">
                         {row.original.nombre}
                     </span>
@@ -209,7 +219,7 @@ export default function PanelExpedientes({
         <>
             <EncabezadoPagina
                 titulo="Expedientes"
-                descripcion="Documentos de alumnos y personal: qué falta, qué hay que validar y qué está por vencer."
+                descripcion="Documentos por validar, rechazados y vencidos."
                 debajo={<NavExpedientes />}
             />
 
@@ -329,7 +339,7 @@ export default function PanelExpedientes({
                         }
                         descripcion={
                             filtros.estado === 'pendiente' && !filtros.buscar
-                                ? 'Cuando alguien suba un documento desde la ficha de un alumno o empleado, aparecerá aquí para validarlo.'
+                                ? 'Los documentos que se suban aparecerán aquí.'
                                 : 'Prueba con otro filtro.'
                         }
                     />

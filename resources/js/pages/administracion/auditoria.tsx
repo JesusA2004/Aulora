@@ -161,7 +161,7 @@ export default function Auditoria({
         <>
             <EncabezadoPagina
                 titulo="Auditoría"
-                descripcion="Registro de quién hizo qué y cuándo en tu institución. No se puede editar ni borrar."
+                descripcion="Quién hizo qué y cuándo."
                 migas={[{ titulo: 'Administración' }, { titulo: 'Auditoría' }]}
             />
 
@@ -237,7 +237,7 @@ export default function Auditoria({
                         descripcion={
                             hayFiltros
                                 ? 'Amplía el rango de fechas o quita filtros.'
-                                : 'Aquí aparecerán altas, cambios y accesos conforme tu equipo use el sistema.'
+                                : 'Aquí aparecerán los cambios de tu equipo.'
                         }
                     />
                 }

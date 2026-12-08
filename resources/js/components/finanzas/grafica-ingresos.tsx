@@ -161,33 +161,36 @@ export function GraficaIngresos({
                 </ResponsiveContainer>
             </div>
             {/* Tabla equivalente para lectores de pantalla. */}
-            <table className="sr-only">
-                <caption>Ingresos por mes</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">Mes</th>
-                        {series.map((s) => (
-                            <th key={s.clave} scope="col">
-                                {s.nombre}
-                            </th>
-                        ))}
-                    </tr>
-                </thead>
-                <tbody>
-                    {serie.map((p) => (
-                        <tr key={p.mes}>
-                            <th scope="row">
-                                {nombreMesLargo.format(aFecha(p.mes))}
-                            </th>
+            {/* sr-only en un div: las tablas ignoran width y desbordan en móvil. */}
+            <div className="sr-only">
+                <table>
+                    <caption>Ingresos por mes</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Mes</th>
                             {series.map((s) => (
-                                <td key={s.clave}>
-                                    {formatoMoneda(p[s.clave])}
-                                </td>
+                                <th key={s.clave} scope="col">
+                                    {s.nombre}
+                                </th>
                             ))}
                         </tr>
-                    ))}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {serie.map((p) => (
+                            <tr key={p.mes}>
+                                <th scope="row">
+                                    {nombreMesLargo.format(aFecha(p.mes))}
+                                </th>
+                                {series.map((s) => (
+                                    <td key={s.clave}>
+                                        {formatoMoneda(p[s.clave])}
+                                    </td>
+                                ))}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
         </figure>
     );
 }

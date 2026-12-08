@@ -7,6 +7,8 @@ import {
     Pencil,
     Plus,
     School,
+    Sun,
+    Sunset,
     Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -167,7 +169,7 @@ export default function Grupos({
             <EncabezadoPagina
                 titulo="Grados y grupos"
                 migas={[{ titulo: 'Académico' }, { titulo: 'Grados y grupos' }]}
-                descripcion="Los grados pertenecen al plantel; los grupos se abren en cada ciclo escolar con su cupo y turno."
+                descripcion="Grupos por ciclo, con cupo y turno."
                 acciones={
                     gestionar &&
                     plantel && (
@@ -510,31 +512,55 @@ function BloqueGrado({
                             key={g.id}
                             className="flex items-center gap-3 px-4 py-2.5 sm:gap-6 sm:px-5"
                         >
-                            <div className="w-16 shrink-0 sm:w-24">
-                                <p className="font-medium text-foreground">
-                                    {grado.nombre} {g.nombre}
-                                </p>
+                            <div className="flex min-w-0 flex-1 items-center gap-3 sm:w-56 sm:flex-none">
+                                <span
+                                    aria-hidden="true"
+                                    className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary font-display text-sm font-bold text-secondary-foreground"
+                                >
+                                    {g.nombre.slice(0, 2)}
+                                </span>
+                                <div className="min-w-0">
+                                    <p className="truncate font-medium text-foreground">
+                                        {grado.nombre} {g.nombre}
+                                    </p>
+                                    <p className="flex items-center gap-1 text-xs text-muted-foreground sm:hidden">
+                                        {g.turno_etiqueta}
+                                    </p>
+                                </div>
                             </div>
-                            <p className="hidden w-24 shrink-0 text-sm text-muted-foreground sm:block">
+                            <p className="hidden w-28 shrink-0 items-center gap-1.5 text-sm text-muted-foreground sm:flex">
+                                {g.turno === 'vespertino' ? (
+                                    <Sunset
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                ) : (
+                                    <Sun
+                                        className="size-4"
+                                        aria-hidden="true"
+                                    />
+                                )}
                                 {g.turno_etiqueta}
                             </p>
                             <Ocupacion
                                 inscritos={g.inscritos}
                                 cupo={g.cupo}
-                                className="flex-1 sm:max-w-64"
+                                className="w-28 shrink-0 sm:w-auto sm:max-w-sm sm:flex-1"
                             />
-                            {gestionar ? (
-                                <MenuAcciones
-                                    etiqueta={`Acciones del grupo ${grado.nombre} ${g.nombre}`}
-                                    alEditar={() => alEditarGrupo(g)}
-                                    alEliminar={() => alEliminarGrupo(g)}
-                                />
-                            ) : (
-                                <span
-                                    className="size-9 shrink-0"
-                                    aria-hidden="true"
-                                />
-                            )}
+                            <div className="ml-auto shrink-0">
+                                {gestionar ? (
+                                    <MenuAcciones
+                                        etiqueta={`Acciones del grupo ${grado.nombre} ${g.nombre}`}
+                                        alEditar={() => alEditarGrupo(g)}
+                                        alEliminar={() => alEliminarGrupo(g)}
+                                    />
+                                ) : (
+                                    <span
+                                        className="block size-9"
+                                        aria-hidden="true"
+                                    />
+                                )}
+                            </div>
                         </li>
                     ))}
                 </ul>

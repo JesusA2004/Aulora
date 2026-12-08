@@ -247,17 +247,19 @@ export default function PlataformaInicio({
                             </BarChart>
                         </ResponsiveContainer>
                     </div>
-                    <table className="sr-only">
-                        <caption>Altas de instituciones por mes</caption>
-                        <tbody>
-                            {altasPorMes.map((m) => (
-                                <tr key={m.mes}>
-                                    <th scope="row">{m.etiqueta}</th>
-                                    <td>{m.altas}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                    <div className="sr-only">
+                        <table>
+                            <caption>Altas de instituciones por mes</caption>
+                            <tbody>
+                                {altasPorMes.map((m) => (
+                                    <tr key={m.mes}>
+                                        <th scope="row">{m.etiqueta}</th>
+                                        <td>{m.altas}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </section>
 
                 <div className="space-y-6">

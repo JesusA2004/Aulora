@@ -131,7 +131,7 @@ export default function Institucion({
         <>
             <EncabezadoPagina
                 titulo="Institución"
-                descripcion="Datos fiscales, contacto e identidad visual. Aparecen en el menú, en los recibos y en todos los PDF."
+                descripcion="Datos, contacto e identidad para recibos y PDF."
                 migas={[
                     { titulo: 'Administración' },
                     { titulo: 'Institución' },
@@ -266,7 +266,7 @@ export default function Institucion({
 
                         <SeccionCuenta
                             titulo="Colores"
-                            descripcion="El primario va en el membrete y los encabezados de tabla de los PDF; el acento, en tu escudo cuando no hay logotipo."
+                            descripcion="Se usan en membretes y PDF."
                         >
                             <div className="grid gap-5 sm:grid-cols-2">
                                 <SelectorColor

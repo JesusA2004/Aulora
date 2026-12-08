@@ -1,5 +1,11 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowUpRight, LayoutDashboard } from 'lucide-react';
+import {
+    ArrowRight,
+    ArrowUpRight,
+    Banknote,
+    CalendarRange,
+    LayoutDashboard,
+} from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { CarteraAntiguedad } from '@/components/finanzas/cartera-antiguedad';
 import { GraficaIngresos } from '@/components/finanzas/grafica-ingresos';
@@ -25,6 +31,7 @@ import {
     formatoRelativo,
     iniciales,
 } from '@/lib/formato';
+import { usePermisos } from '@/lib/permisos';
 import { cn } from '@/lib/utils';
 
 type Props = {
@@ -109,6 +116,7 @@ export default function Inicio({
     pagosRecientes,
 }: Props) {
     const { auth } = usePage().props;
+    const { puede } = usePermisos();
     const hoy = formatoFecha(new Date(), 'larga');
     const sinBloques = !alumnos && !ocupacion && !finanzas;
 
@@ -135,27 +143,41 @@ export default function Inicio({
                 descripcion={
                     <span className="first-letter:uppercase">{hoy}</span>
                 }
-                acciones={<AccesosRapidos />}
                 className="mb-5"
             />
+
+            <div className="mb-8">
+                <AccesosRapidos />
+            </div>
 
             {ciclo ? (
                 <div className="mb-8 max-w-3xl">
                     <LineaCiclo ciclo={ciclo} />
                 </div>
             ) : (
-                <p className="mb-8 rounded-lg border border-dashed border-border-strong px-4 py-3 text-sm text-muted-foreground">
-                    Todavía no hay un ciclo escolar marcado como actual. Las
-                    cifras del ciclo aparecerán al configurarlo en Estructura
-                    académica.
-                </p>
+                puede('estructura.ver') && (
+                    <Link
+                        href="/estructura/ciclos"
+                        className="mb-8 flex items-center gap-3 rounded-xl border border-dashed border-border-strong px-4 py-3 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+                    >
+                        <CalendarRange
+                            className="size-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <span className="flex-1">Sin ciclo escolar actual</span>
+                        <span className="font-medium text-foreground">
+                            Configurar ciclo
+                        </span>
+                        <ArrowRight className="size-4" aria-hidden="true" />
+                    </Link>
+                )
             )}
 
             {sinBloques ? (
                 <Vacio
                     icono={LayoutDashboard}
                     titulo="Tu tablero está listo"
-                    descripcion="Aquí verás las cifras de los módulos a los que tienes acceso. Usa los accesos rápidos o el menú para empezar."
+                    descripcion="Elige una tarea del menú para empezar."
                 />
             ) : (
                 <>
@@ -177,17 +199,29 @@ export default function Inicio({
                                 )}
                                 contexto={
                                     <span>
-                                        vs. mismo tramo del mes pasado
+                                        vs. mes pasado
                                         {finanzas.hayVentas && (
-                                            <span className="mt-1 block">
-                                                {formatoMoneda(
-                                                    finanzas.mes.total,
-                                                )}{' '}
-                                                cuotas,{' '}
-                                                {formatoMoneda(
-                                                    finanzas.ventas.total,
-                                                )}{' '}
-                                                punto de venta
+                                            <span className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
+                                                <span className="inline-flex items-center gap-1.5">
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className="size-2 rounded-sm bg-primary"
+                                                    />
+                                                    Cuotas{' '}
+                                                    {formatoMoneda(
+                                                        finanzas.mes.total,
+                                                    )}
+                                                </span>
+                                                <span className="inline-flex items-center gap-1.5">
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className="size-2 rounded-sm bg-brass"
+                                                    />
+                                                    Ventas{' '}
+                                                    {formatoMoneda(
+                                                        finanzas.ventas.total,
+                                                    )}
+                                                </span>
                                             </span>
                                         )}
                                     </span>
@@ -211,6 +245,7 @@ export default function Inicio({
                                 orden={2}
                                 valor={alCorriente}
                                 formato="porcentaje"
+                                progreso={alCorriente}
                                 contexto={`${formatoNumero(finanzas.corriente.alCorriente)} de ${formatoNumero(finanzas.corriente.activos)}`}
                             />
                         )}
@@ -234,7 +269,7 @@ export default function Inicio({
                                             }
                                         >
                                             −{formatoNumero(alumnos.bajas)}{' '}
-                                            bajas en el ciclo
+                                            bajas
                                         </span>
                                     </>
                                 }
@@ -247,7 +282,8 @@ export default function Inicio({
                                 orden={4}
                                 valor={ocupado}
                                 formato="porcentaje"
-                                contexto={`${formatoNumero(ocupacion.inscritos)} de ${formatoNumero(ocupacion.cupo)} lugares${ocupacion.llenos > 0 ? `, ${ocupacion.llenos} grupos llenos` : ''}`}
+                                progreso={ocupado}
+                                contexto={`${formatoNumero(ocupacion.inscritos)} de ${formatoNumero(ocupacion.cupo)} lugares`}
                             />
                         )}
                     </section>
@@ -304,7 +340,7 @@ export default function Inicio({
                                 />
                                 <div className="mt-7 border-t border-border pt-5">
                                     <h3 className="mb-3 text-[13px] font-medium">
-                                        Próximos vencimientos (7 días)
+                                        Vence en 7 días
                                     </h3>
                                     <ProximosVencimientos
                                         proximos={finanzas.proximos}
@@ -350,9 +386,11 @@ export default function Inicio({
                                         </Link>
                                     </div>
                                     {pagosRecientes.length === 0 ? (
-                                        <p className="text-sm text-muted-foreground">
-                                            Aún no hay pagos registrados.
-                                        </p>
+                                        <Vacio
+                                            compacto
+                                            icono={Banknote}
+                                            titulo="Aún no hay pagos"
+                                        />
                                     ) : (
                                         <ul className="divide-y divide-border">
                                             {pagosRecientes.map((p) => (
@@ -373,7 +411,10 @@ export default function Inicio({
                                                                         .nombre
                                                                 }
                                                             </span>
-                                                            <span className="block truncate text-xs text-muted-foreground">
+                                                            <span
+                                                                className="block truncate text-xs text-muted-foreground"
+                                                                suppressHydrationWarning
+                                                            >
                                                                 {p.folio},{' '}
                                                                 {p.metodo.toLowerCase()}
                                                                 ,{' '}
@@ -458,8 +499,8 @@ export default function Inicio({
                                     </ul>
                                     <p className="mt-4 text-xs text-muted-foreground">
                                         {formatoNumero(ocupacion.grupos)} grupos
-                                        en el ciclo. En latón, niveles al 95 % o
-                                        más de su cupo.
+                                        {ocupacion.llenos > 0 &&
+                                            ` · ${formatoNumero(ocupacion.llenos)} llenos`}
                                     </p>
                                 </section>
                             )}

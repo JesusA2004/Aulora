@@ -1,5 +1,5 @@
 import { Link, router } from '@inertiajs/react';
-import { Briefcase, Check, Clock, UserPlus } from 'lucide-react';
+import { Briefcase, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import type {
     CatalogosPersonal,
@@ -116,22 +116,13 @@ export default function Personal({
             meta: { etiqueta: 'Expediente' },
             cell: ({ row }) =>
                 row.original.expediente_completo ? (
-                    <span className="inline-flex items-center gap-1.5 text-sm text-success">
-                        <Check className="size-4" aria-hidden="true" />
-                        Completo
-                    </span>
+                    <Estado tono="exito">Completo</Estado>
+                ) : row.original.pendientes > 0 ? (
+                    <Estado tono="info">
+                        {row.original.pendientes} por validar
+                    </Estado>
                 ) : (
-                    <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-                        {row.original.pendientes > 0 ? (
-                            <Clock
-                                className="size-4 text-info"
-                                aria-hidden="true"
-                            />
-                        ) : null}
-                        {row.original.pendientes > 0
-                            ? `${row.original.pendientes} por validar`
-                            : 'Incompleto'}
-                    </span>
+                    <Estado tono="aviso">Incompleto</Estado>
                 ),
         },
         {
@@ -228,7 +219,7 @@ export default function Personal({
                         descripcion={
                             filtros.buscar
                                 ? 'Prueba con otro nombre o número.'
-                                : 'Registra a docentes y administrativos para llevar su expediente digital.'
+                                : 'Registra a tu primer empleado.'
                         }
                         accion={
                             puedeGestionar && !filtros.buscar ? (

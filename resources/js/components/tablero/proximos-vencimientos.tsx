@@ -53,7 +53,7 @@ export function ProximosVencimientos({
                         >
                             <span
                                 className={cn(
-                                    'capitalize',
+                                    'first-letter:uppercase',
                                     esHoy
                                         ? 'font-semibold text-foreground'
                                         : 'text-muted-foreground',
@@ -85,7 +85,10 @@ export function ProximosVencimientos({
                                     {formatoMoneda(d.total)}
                                 </span>
                                 <span className="ml-1.5 text-xs text-muted-foreground">
-                                    {formatoNumero(d.cargos)}
+                                    {formatoNumero(d.cargos)}{' '}
+                                    <span className="hidden sm:inline">
+                                        {d.cargos === 1 ? 'cargo' : 'cargos'}
+                                    </span>
                                 </span>
                             </span>
                         </li>

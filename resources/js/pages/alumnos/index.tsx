@@ -24,6 +24,7 @@ import {
     BusquedaServidor,
     FiltroSegmentado,
 } from '@/components/sistema/busqueda';
+import { AvatarIniciales } from '@/components/sistema/avatar-iniciales';
 import { EncabezadoPagina } from '@/components/sistema/encabezado-pagina';
 import { Estado, tonoPorEstado } from '@/components/sistema/estado';
 import { Paginacion } from '@/components/sistema/paginacion';
@@ -120,24 +121,30 @@ export default function AlumnosIndex({
                 meta: { etiqueta: 'Alumno', fija: true },
                 enableHiding: false,
                 cell: ({ row }) => (
-                    <div className="min-w-0 py-1">
-                        <Link
-                            href={urlsEscolar.alumno(row.original.id)}
-                            onClick={(e) => e.stopPropagation()}
-                            className="block truncate font-medium text-foreground hover:underline"
-                        >
-                            {row.original.apellido_paterno}{' '}
-                            {row.original.apellido_materno}{' '}
-                            {row.original.nombre}
-                        </Link>
-                        <span className="block truncate text-xs text-muted-foreground md:hidden">
-                            {[
-                                row.original.matricula,
-                                row.original.grupo?.etiqueta,
-                            ]
-                                .filter(Boolean)
-                                .join(' · ')}
-                        </span>
+                    <div className="flex min-w-0 items-center gap-3 py-1">
+                        <AvatarIniciales
+                            className="hidden sm:grid"
+                            nombre={`${row.original.nombre} ${row.original.apellido_paterno}`}
+                        />
+                        <div className="min-w-0">
+                            <Link
+                                href={urlsEscolar.alumno(row.original.id)}
+                                onClick={(e) => e.stopPropagation()}
+                                className="block truncate font-medium text-foreground hover:underline"
+                            >
+                                {row.original.apellido_paterno}{' '}
+                                {row.original.apellido_materno}{' '}
+                                {row.original.nombre}
+                            </Link>
+                            <span className="block truncate text-xs text-muted-foreground md:hidden">
+                                {[
+                                    row.original.matricula,
+                                    row.original.grupo?.etiqueta,
+                                ]
+                                    .filter(Boolean)
+                                    .join(' · ')}
+                            </span>
+                        </div>
                     </div>
                 ),
             },

@@ -10,6 +10,7 @@ import {
 import { Campo, claseControl } from '@/components/sistema/campo';
 import { CampoPorcentaje } from '@/components/sistema/campo-numero';
 import { CifraAnimada } from '@/components/sistema/cifra';
+import { AvatarIniciales } from '@/components/sistema/avatar-iniciales';
 import { EncabezadoPagina } from '@/components/sistema/encabezado-pagina';
 import { Estado } from '@/components/sistema/estado';
 import { Paginacion } from '@/components/sistema/paginacion';
@@ -68,20 +69,26 @@ export default function Becas({
                 header: 'Alumno',
                 meta: { etiqueta: 'Alumno', fija: true },
                 cell: ({ row }) => (
-                    <div className="max-w-[16rem] min-w-0">
-                        <Link
-                            href={estadoCuenta.url(row.original.alumno.id)}
-                            onClick={(e) => e.stopPropagation()}
-                            className="block truncate font-medium hover:underline"
-                        >
-                            {row.original.alumno.nombre}
-                        </Link>
-                        <span className="block truncate text-xs text-muted-foreground">
-                            {row.original.alumno.matricula}
-                            {row.original.alumno.grupo
-                                ? ` — ${row.original.alumno.grupo}`
-                                : ''}
-                        </span>
+                    <div className="flex max-w-[20rem] min-w-0 items-center gap-3">
+                        <AvatarIniciales
+                            className="hidden sm:grid"
+                            nombre={row.original.alumno.nombre}
+                        />
+                        <div className="min-w-0">
+                            <Link
+                                href={estadoCuenta.url(row.original.alumno.id)}
+                                onClick={(e) => e.stopPropagation()}
+                                className="block truncate font-medium hover:underline"
+                            >
+                                {row.original.alumno.nombre}
+                            </Link>
+                            <span className="block truncate text-xs text-muted-foreground">
+                                {row.original.alumno.matricula}
+                                {row.original.alumno.grupo
+                                    ? ` · ${row.original.alumno.grupo}`
+                                    : ''}
+                            </span>
+                        </div>
                     </div>
                 ),
             },
@@ -95,8 +102,21 @@ export default function Becas({
                 header: 'Descuento',
                 meta: { numerica: true, etiqueta: 'Descuento', fija: true },
                 cell: ({ row }) => (
-                    <span className="font-semibold">
-                        {formatoPorcentaje(row.original.porcentaje / 100)}
+                    <span className="inline-flex items-center justify-end gap-2.5">
+                        <span
+                            aria-hidden="true"
+                            className="hidden h-1.5 w-16 overflow-hidden rounded-full bg-muted sm:block"
+                        >
+                            <span
+                                className="block h-full rounded-full bg-primary"
+                                style={{
+                                    width: `${Math.min(100, row.original.porcentaje)}%`,
+                                }}
+                            />
+                        </span>
+                        <span className="w-12 font-semibold">
+                            {formatoPorcentaje(row.original.porcentaje / 100)}
+                        </span>
                     </span>
                 ),
             },
@@ -133,7 +153,7 @@ export default function Becas({
                     { titulo: 'Finanzas', href: cobranza.url() },
                     { titulo: 'Becas y descuentos' },
                 ]}
-                descripcion="El porcentaje de beca se descuenta de cada colegiatura que se genera en el ciclo."
+                descripcion="Se descuentan solas de cada colegiatura."
                 acciones={
                     gestiona && (
                         <Button onClick={() => setEditando('nueva')}>
@@ -202,7 +222,7 @@ export default function Becas({
                     <Vacio
                         icono={BadgePercent}
                         titulo="No hay becas en este ciclo"
-                        descripcion="Otorga una beca y se descontará automáticamente al generar las colegiaturas."
+                        descripcion="Otorga la primera beca."
                         accion={
                             gestiona && (
                                 <Button

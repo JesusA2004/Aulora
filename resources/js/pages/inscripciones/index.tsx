@@ -25,6 +25,7 @@ import {
 import { BusquedaServidor } from '@/components/sistema/busqueda';
 import { Campo, claseControl } from '@/components/sistema/campo';
 import { Confirmar } from '@/components/sistema/confirmar';
+import { AvatarIniciales } from '@/components/sistema/avatar-iniciales';
 import { EncabezadoPagina } from '@/components/sistema/encabezado-pagina';
 import { Estado, tonoPorEstado } from '@/components/sistema/estado';
 import { Paginacion } from '@/components/sistema/paginacion';
@@ -108,20 +109,28 @@ export default function InscripcionesIndex({
                 enableHiding: false,
                 meta: { fija: true },
                 cell: ({ row }) => (
-                    <div className="min-w-0 py-1">
-                        <Link
-                            href={urlsEscolar.alumno(row.original.alumno.id)}
-                            className="block truncate font-medium hover:underline"
-                        >
-                            {row.original.alumno.nombre}
-                        </Link>
-                        <span className="cifras block truncate text-xs text-muted-foreground">
-                            {row.original.alumno.matricula}
-                            <span className="md:hidden">
-                                {' '}
-                                · {row.original.grupo?.etiqueta}
+                    <div className="flex min-w-0 items-center gap-3 py-1">
+                        <AvatarIniciales
+                            className="hidden sm:grid"
+                            nombre={row.original.alumno.nombre}
+                        />
+                        <div className="min-w-0">
+                            <Link
+                                href={urlsEscolar.alumno(
+                                    row.original.alumno.id,
+                                )}
+                                className="block truncate font-medium hover:underline"
+                            >
+                                {row.original.alumno.nombre}
+                            </Link>
+                            <span className="cifras block truncate text-xs text-muted-foreground">
+                                {row.original.alumno.matricula}
+                                <span className="md:hidden">
+                                    {' '}
+                                    · {row.original.grupo?.etiqueta}
+                                </span>
                             </span>
-                        </span>
+                        </div>
                     </div>
                 ),
             },
@@ -381,7 +390,7 @@ export default function InscripcionesIndex({
                         descripcion={
                             hayFiltros
                                 ? 'Quita algún filtro para ver más resultados.'
-                                : 'Reinscribe los grupos del ciclo anterior o inscribe alumnos de nuevo ingreso.'
+                                : 'Reinscribe grupos o inscribe alumnos nuevos.'
                         }
                     />
                 }

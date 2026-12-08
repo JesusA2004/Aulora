@@ -95,7 +95,7 @@ export default function Ciclos({ ciclos }: { ciclos: Ciclo[] }) {
                     { titulo: 'Académico' },
                     { titulo: 'Ciclos escolares' },
                 ]}
-                descripcion="El ciclo actual es el que se usa al dar de alta alumnos, inscribir y generar colegiaturas."
+                descripcion="El ciclo actual se usa para altas, inscripciones y colegiaturas."
                 acciones={
                     gestionar && (
                         <Button onClick={() => setEditando('nuevo')}>

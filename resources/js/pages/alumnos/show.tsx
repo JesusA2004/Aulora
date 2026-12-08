@@ -511,7 +511,7 @@ function TutoresAlumno({
                     <Vacio
                         icono={Users}
                         titulo="Sin tutores vinculados"
-                        descripcion="Vincula a la madre, padre o tutor legal; el responsable de pago recibe los estados de cuenta."
+                        descripcion="Vincula a la madre, padre o tutor legal."
                         accion={
                             editable && (
                                 <Button onClick={() => setVincular(true)}>

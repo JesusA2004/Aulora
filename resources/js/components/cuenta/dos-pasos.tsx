@@ -91,7 +91,7 @@ export function DosPasos({
     return (
         <SeccionCuenta
             titulo="Verificación en dos pasos"
-            descripcion="Además de tu contraseña, al entrar te pediremos un código de 6 dígitos de una app autenticadora (Google Authenticator, Microsoft Authenticator, 1Password…)."
+            descripcion="Un código de 6 dígitos de tu app autenticadora al entrar."
             acciones={
                 activa ? (
                     <Estado tono="exito">Activa</Estado>

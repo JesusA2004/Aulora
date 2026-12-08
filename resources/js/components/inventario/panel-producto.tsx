@@ -180,7 +180,7 @@ export function FormularioProducto({
             titulo={nuevo ? 'Nuevo producto' : 'Editar producto'}
             subtitulo={
                 nuevo
-                    ? 'Uniformes, papelería, libros o cualquier artículo que se venda en caja.'
+                    ? 'Cualquier artículo que se venda en caja.'
                     : producto.nombre
             }
             pie={

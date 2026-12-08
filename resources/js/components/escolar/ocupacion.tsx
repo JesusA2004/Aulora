@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
 
 /**
- * Ocupación de un grupo (inscritos / cupo). La barra es latón hasta el 90 %;
+ * Ocupación de un grupo (inscritos / cupo). La barra es verde hasta el 90 %;
  * cerca del límite pasa a aviso y lleno a peligro, siempre con la cifra.
  */
 export function Ocupacion({
@@ -21,7 +21,7 @@ export function Ocupacion({
             ? 'bg-danger'
             : fraccion >= 0.9
               ? 'bg-warning'
-              : 'bg-brass';
+              : 'bg-primary';
     const libres = Math.max(cupo - inscritos, 0);
 
     return (

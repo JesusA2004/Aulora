@@ -42,6 +42,7 @@ export function Indicador({
     formato = 'numero',
     contexto,
     tendencia,
+    progreso,
     orden = 0,
     className,
 }: {
@@ -50,6 +51,8 @@ export function Indicador({
     formato?: Formato;
     contexto?: ReactNode;
     tendencia?: { texto: string; tono: 'positivo' | 'negativo' | 'neutro' };
+    /** Fracción 0–1 que se dibuja como barra bajo la cifra (ocupación, avance…). */
+    progreso?: number;
     /** Posición en la franja de indicadores: escalona su entrada. */
     orden?: number;
     className?: string;
@@ -63,6 +66,22 @@ export function Indicador({
             <p className="mt-1 font-display text-[1.9rem] leading-none font-bold tracking-tight text-foreground">
                 <CifraAnimada valor={valor} formato={formato} />
             </p>
+            {progreso !== undefined && (
+                <div
+                    className="mt-3 h-1.5 max-w-48 overflow-hidden rounded-full bg-muted"
+                    role="presentation"
+                >
+                    <div
+                        className="crecer-x h-full rounded-full bg-primary"
+                        style={
+                            {
+                                width: `${Math.max(0, Math.min(1, progreso)) * 100}%`,
+                                '--i': orden,
+                            } as CSSProperties
+                        }
+                    />
+                </div>
+            )}
             {(contexto || tendencia) && (
                 <p className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                     {tendencia && (

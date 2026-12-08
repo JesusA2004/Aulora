@@ -39,7 +39,7 @@ export function SesionesActivas({ sesiones }: { sesiones: Sesion[] }) {
     return (
         <SeccionCuenta
             titulo="Sesiones abiertas"
-            descripcion="Dispositivos donde tu cuenta tiene la sesión iniciada. Si no reconoces alguno, ciérralos y cambia tu contraseña."
+            descripcion="Si no reconoces alguno, ciérralo."
             acciones={
                 otras > 0 ? (
                     <Button
@@ -77,7 +77,10 @@ export function SesionesActivas({ sesiones }: { sesiones: Sesion[] }) {
                                     <p className="truncate text-sm font-medium">
                                         {s.navegador} en {s.dispositivo}
                                     </p>
-                                    <p className="truncate text-xs text-muted-foreground">
+                                    <p
+                                        className="truncate text-xs text-muted-foreground"
+                                        suppressHydrationWarning
+                                    >
                                         {s.ip ?? 'IP desconocida'} ·{' '}
                                         {s.actual
                                             ? 'Activa ahora'

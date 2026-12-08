@@ -127,7 +127,7 @@ export default function Inventario({
         <>
             <EncabezadoPagina
                 titulo="Inventario"
-                descripcion="Uniformes, papelería y libros que se venden en caja. Cada entrada, venta y ajuste queda en el kardex."
+                descripcion="Artículos que se venden en caja."
                 acciones={
                     <>
                         <a

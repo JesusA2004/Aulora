@@ -65,7 +65,7 @@ export default function Roles({
         <>
             <EncabezadoPagina
                 titulo="Roles y permisos"
-                descripcion="Cada rol reúne lo que una persona puede ver y hacer. Los cambios aplican de inmediato a todos los usuarios con ese rol."
+                descripcion="Qué puede ver y hacer cada puesto."
                 migas={[
                     { titulo: 'Administración' },
                     { titulo: 'Usuarios', href: UsuarioController.index.url() },
@@ -104,10 +104,10 @@ export default function Roles({
             />
 
             {vista === 'editar' && rol ? (
-                <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_1fr]">
                     <nav
                         aria-label="Roles"
-                        className="lg:sticky lg:top-6 lg:self-start"
+                        className="min-w-0 lg:sticky lg:top-6 lg:self-start"
                     >
                         <ul className="scroll-fino flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
                             {roles.map((r) => {

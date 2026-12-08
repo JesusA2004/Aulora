@@ -46,11 +46,14 @@ export function Paginacion<T>({
                     <EnlacePagina url={anterior.url} etiqueta="Página anterior">
                         <ChevronLeft className="size-4" aria-hidden="true" />
                     </EnlacePagina>
+                    <span className="cifras px-2 font-medium text-foreground sm:hidden">
+                        {pagina.current_page} / {pagina.last_page}
+                    </span>
                     {numeros.map((enlace, i) =>
                         enlace.url === null ? (
                             <span
                                 key={`sep-${i}`}
-                                className="px-1.5 text-muted-foreground"
+                                className="hidden px-1.5 text-muted-foreground sm:inline"
                             >
                                 …
                             </span>
@@ -59,6 +62,7 @@ export function Paginacion<T>({
                                 key={enlace.label}
                                 url={enlace.url}
                                 activo={enlace.active}
+                                soloEscritorio
                                 etiqueta={`Página ${enlace.label}`}
                             >
                                 {enlace.label}
@@ -81,15 +85,18 @@ function EnlacePagina({
     url,
     activo,
     etiqueta,
+    soloEscritorio = false,
     children,
 }: {
     url: string | null;
     activo?: boolean;
+    soloEscritorio?: boolean;
     etiqueta: string;
     children: React.ReactNode;
 }) {
     const clase = cn(
-        'cifras grid h-8 min-w-8 place-items-center rounded-md px-2 font-medium transition-colors',
+        'cifras grid h-10 min-w-10 place-items-center rounded-md px-2 font-medium transition-colors sm:h-8 sm:min-w-8',
+        soloEscritorio && 'hidden sm:grid',
         activo
             ? 'bg-primary text-primary-foreground'
             : 'text-muted-foreground hover:bg-accent hover:text-foreground',

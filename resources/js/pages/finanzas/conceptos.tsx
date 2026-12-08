@@ -117,7 +117,7 @@ export default function Conceptos({
                     { titulo: 'Finanzas', href: cobranza.url() },
                     { titulo: 'Conceptos de cobro' },
                 ]}
-                descripcion="Colegiaturas, inscripciones y demás conceptos con su monto, día de vencimiento y recargo."
+                descripcion="Montos, vencimientos y recargos."
                 acciones={
                     <Button onClick={() => setEditando('nuevo')}>
                         <Plus aria-hidden="true" />

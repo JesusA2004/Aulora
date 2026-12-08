@@ -140,7 +140,7 @@ export default function AvisoPrivacidad({
         <>
             <EncabezadoPagina
                 titulo="Aviso de privacidad"
-                descripcion="El texto que leen y firman los tutores. Cada versión publicada queda fija; los consentimientos firmados conservan la suya."
+                descripcion="El texto que firman los tutores."
                 migas={[
                     { titulo: 'Expedientes', href: '/expedientes' },
                     { titulo: 'Aviso de privacidad' },

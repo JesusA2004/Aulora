@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import type { TutorDatos } from '@/components/escolar/tipos';
 import { urlsEscolar } from '@/components/escolar/url';
 import { BusquedaServidor } from '@/components/sistema/busqueda';
+import { AvatarIniciales } from '@/components/sistema/avatar-iniciales';
 import { EncabezadoPagina } from '@/components/sistema/encabezado-pagina';
 import { Paginacion } from '@/components/sistema/paginacion';
 import type { ColumnDef } from '@/components/sistema/tabla-datos';
@@ -40,27 +41,33 @@ export default function TutoresIndex({ tutores, filtros }: Props) {
                 enableHiding: false,
                 meta: { fija: true },
                 cell: ({ row }) => (
-                    <div className="min-w-0 py-1">
-                        <Link
-                            href={urlsEscolar.tutor(row.original.id)}
-                            onClick={(e) => e.stopPropagation()}
-                            className="flex items-center gap-1.5 font-medium hover:underline"
-                        >
-                            <span className="truncate">
-                                {row.original.nombre_completo}
+                    <div className="flex min-w-0 items-center gap-3 py-1">
+                        <AvatarIniciales
+                            className="hidden sm:grid"
+                            nombre={row.original.nombre_completo}
+                        />
+                        <div className="min-w-0">
+                            <Link
+                                href={urlsEscolar.tutor(row.original.id)}
+                                onClick={(e) => e.stopPropagation()}
+                                className="flex items-center gap-1.5 font-medium hover:underline"
+                            >
+                                <span className="truncate">
+                                    {row.original.nombre_completo}
+                                </span>
+                                {row.original.responsable_pago && (
+                                    <Star
+                                        className="size-3.5 shrink-0 fill-brass text-brass"
+                                        aria-label="Responsable de pago"
+                                    />
+                                )}
+                            </Link>
+                            <span className="block truncate text-xs text-muted-foreground md:hidden">
+                                {row.original.alumnos
+                                    .map((a) => a.nombre)
+                                    .join(', ') || 'Sin alumnos'}
                             </span>
-                            {row.original.responsable_pago && (
-                                <Star
-                                    className="size-3.5 shrink-0 fill-brass text-brass"
-                                    aria-label="Responsable de pago"
-                                />
-                            )}
-                        </Link>
-                        <span className="block truncate text-xs text-muted-foreground md:hidden">
-                            {row.original.alumnos
-                                .map((a) => a.nombre)
-                                .join(', ') || 'Sin alumnos'}
-                        </span>
+                        </div>
                     </div>
                 ),
             },
@@ -158,7 +165,7 @@ export default function TutoresIndex({ tutores, filtros }: Props) {
                         descripcion={
                             filtros.buscar
                                 ? 'Prueba con otro nombre o correo.'
-                                : 'Los tutores se registran al dar de alta un alumno o desde su expediente.'
+                                : 'Se registran al dar de alta un alumno.'
                         }
                     />
                 }

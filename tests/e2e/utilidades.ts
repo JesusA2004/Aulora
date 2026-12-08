@@ -18,10 +18,13 @@ export async function iniciarSesion(
 /** Sin desbordamiento horizontal (el responsive no se rompe). */
 export async function sinDesbordeHorizontal(page: Page) {
     const desborde = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth,
+        () => document.documentElement.scrollWidth,
     );
+    // En móvil el emulador ensancha la ventana hasta que cabe el contenido:
+    // se compara contra el ancho configurado, no contra innerWidth.
+    const ancho = page.viewportSize()?.width ?? 0;
     expect(
-        desborde,
+        desborde - ancho,
         'la página se desborda horizontalmente',
     ).toBeLessThanOrEqual(1);
 }

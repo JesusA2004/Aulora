@@ -149,7 +149,7 @@ export default function Ventas({ ventas, filtros, total }: Props) {
                     { titulo: 'Caja', href: urlsCaja.caja },
                     { titulo: 'Ventas' },
                 ]}
-                descripcion={`Ventas de inventario. Total vigente en la selección: ${formatoMoneda(total)}. Las colegiaturas se consultan en Pagos.`}
+                descripcion={`Total en la selección: ${formatoMoneda(total)}`}
             />
             <TablaDatos
                 columnas={columnas}

@@ -77,7 +77,7 @@ export default function Reportes({
         <>
             <EncabezadoPagina
                 titulo="Reportes"
-                descripcion="Reportes listos para usar y los que armas a tu medida, en PDF y Excel con la identidad de tu institución."
+                descripcion="Descarga en PDF o Excel."
                 acciones={
                     fuentes.length > 0 && (
                         <Button asChild>
@@ -94,7 +94,7 @@ export default function Reportes({
                 {predefinidos.length > 0 && (
                     <Seccion
                         titulo="Listos para usar"
-                        descripcion="Se calculan con los datos de hoy. Ábrelos para ajustarlos y guardarlos como tuyos."
+                        descripcion="Con los datos de hoy."
                     >
                         <ul className="grid overflow-hidden rounded-xl border border-border bg-surface shadow-xs md:grid-cols-2 xl:grid-cols-3">
                             {predefinidos.map((p) => {
@@ -194,7 +194,7 @@ export default function Reportes({
                         <Vacio
                             className="rounded-xl border border-dashed border-border-strong"
                             titulo="Aún no guardas reportes"
-                            descripcion="Arma uno en el constructor o abre un predefinido y guárdalo para tenerlo a un clic."
+                            descripcion="Arma uno o guarda un predefinido."
                             accion={
                                 fuentes.length > 0 && (
                                     <Button asChild variant="outline">
@@ -219,7 +219,7 @@ export default function Reportes({
                 {compartidos.length > 0 && (
                     <Seccion
                         titulo="Compartidos en la institución"
-                        descripcion="Los ves con los datos que tu rol permite. Duplícalos para modificarlos."
+                        descripcion="Duplícalos para modificarlos."
                     >
                         <ListaReportes
                             reportes={compartidos}

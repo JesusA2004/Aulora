@@ -8,7 +8,7 @@ export default function Apariencia() {
             <Head title="Apariencia" />
             <SeccionCuenta
                 titulo="Tema"
-                descripcion="Se guarda en este navegador. En otros equipos puedes elegir uno distinto."
+                descripcion="Se guarda en este navegador."
             >
                 <AppearanceTabs />
             </SeccionCuenta>

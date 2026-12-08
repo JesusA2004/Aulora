@@ -100,13 +100,18 @@ export default function Planteles({ planteles, limite, niveles }: Props) {
             header: 'Plantel',
             meta: { etiqueta: 'Plantel', fija: true },
             cell: ({ row }) => (
-                <div className="min-w-0 py-1">
-                    <p className="truncate font-medium text-foreground">
-                        {row.original.nombre}
-                    </p>
-                    <p className="cifras text-xs text-muted-foreground">
-                        {row.original.clave_ct ?? 'Sin clave CT'}
-                    </p>
+                <div className="flex min-w-0 items-center gap-3 py-1">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-secondary-foreground">
+                        <School className="size-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                        <p className="truncate font-medium text-foreground">
+                            {row.original.nombre}
+                        </p>
+                        <p className="cifras text-xs text-muted-foreground">
+                            {row.original.clave_ct ?? 'Sin clave CT'}
+                        </p>
+                    </div>
                 </div>
             ),
         },

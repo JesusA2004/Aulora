@@ -81,7 +81,7 @@ export default function Ingresos({ rango, datos }: Props) {
                     { titulo: 'Caja', href: urlsCaja.caja },
                     { titulo: 'Ingresos' },
                 ]}
-                descripcion="Colegiaturas y cuotas por un lado, ventas de inventario por otro. Las colegiaturas incluyen las cobradas en caja y en Finanzas."
+                descripcion="Colegiaturas y ventas, por separado."
                 acciones={
                     <SelectorRangoFechas
                         aria-label="Periodo"

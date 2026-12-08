@@ -307,7 +307,7 @@ export default function Usuarios({
         <>
             <EncabezadoPagina
                 titulo="Usuarios"
-                descripcion="Quién entra al sistema y qué puede hacer. Los permisos se definen en los roles."
+                descripcion="Cuentas de acceso de tu equipo."
                 migas={[{ titulo: 'Administración' }, { titulo: 'Usuarios' }]}
                 acciones={
                     <>

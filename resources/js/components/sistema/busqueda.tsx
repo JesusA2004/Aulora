@@ -164,7 +164,7 @@ export function FiltroSegmentado({
                         aria-checked={activo}
                         onClick={() => cambiar(o.valor)}
                         className={cn(
-                            'inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium transition-colors',
+                            'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors',
                             activo
                                 ? 'bg-surface text-foreground shadow-sm'
                                 : 'text-muted-foreground hover:text-foreground',

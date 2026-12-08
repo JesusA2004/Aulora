@@ -41,7 +41,7 @@ export default function Perfil({
             <div className="space-y-6">
                 <SeccionCuenta
                     titulo="Datos personales"
-                    descripcion="Así te verán tus compañeros en la bitácora y en los documentos que registres."
+                    descripcion="Así te verá tu equipo."
                 >
                     <form
                         onSubmit={guardar}
