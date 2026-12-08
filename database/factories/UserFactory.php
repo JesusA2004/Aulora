@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Institucion;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -25,12 +26,24 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
+            'institucion_id' => Institucion::factory(),
+            'name' => fake()->firstName(),
+            'apellidos' => fake()->lastName(),
+            'activo' => true,
+            'es_admin_plataforma' => false,
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /**
+     * Personal de la plataforma (administración global).
+     */
+    public function plataforma(): static
+    {
+        return $this->state(['institucion_id' => null, 'es_admin_plataforma' => true]);
     }
 
     /**

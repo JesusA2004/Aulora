@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\Alumno;
+use App\Models\Empleado;
+use App\Support\Tenancy\InstitucionActual;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -15,7 +19,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(InstitucionActual::class);
     }
 
     /**
@@ -32,6 +36,8 @@ class AppServiceProvider extends ServiceProvider
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);
+        CarbonImmutable::setLocale('es');
+        Relation::morphMap(['alumno' => Alumno::class, 'empleado' => Empleado::class]);
         DB::prohibitDestructiveCommands(
             app()->isProduction(),
         );
