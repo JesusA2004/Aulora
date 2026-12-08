@@ -8,6 +8,7 @@ Documentación interna:
 
 - [`DESIGN.md`](DESIGN.md): sistema de diseño (color, tipografía, movimiento, componentes).
 - [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): multi-institución, permisos, finanzas, reportes.
+- [`docs/ESTADO-ACTUAL.md`](docs/ESTADO-ACTUAL.md): qué está hecho, bugs conocidos y qué falta.
 
 ## Requisitos
 
