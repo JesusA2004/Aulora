@@ -105,7 +105,7 @@ export function BloquePlanes({
     const etiquetaModulo = (clave: string) =>
         catalogo.find((m) => m.clave === clave)?.etiqueta ?? clave;
     const oscuro = esOscuro(contenido.fondo);
-    const tenue = oscuro ? 'text-[#d5e3da]/80' : 'text-tinta/65';
+    const tenue = oscuro ? 'text-[#c9ccd1]/80' : 'text-tinta/65';
 
     const interes = (plan: PlanPublico) => {
         window.dispatchEvent(
@@ -130,7 +130,7 @@ export function BloquePlanes({
             </div>
 
             {planes.length === 0 ? (
-                <div className="mt-10 max-w-xl border-l-[3px] border-laton-400 pl-5">
+                <div className="mt-10 max-w-xl rounded-[20px] bg-laton-200/60 p-5">
                     <p className="font-display text-xl font-bold">
                         El precio depende de tu número de alumnos y planteles.
                     </p>
@@ -147,7 +147,7 @@ export function BloquePlanes({
             ) : (
                 <ul
                     className={cn(
-                        'mt-12 grid gap-x-8 gap-y-12',
+                        'mt-12 grid gap-4',
                         planes.length === 2 && 'md:grid-cols-2',
                         planes.length >= 3 && 'md:grid-cols-2 lg:grid-cols-3',
                         planes.length >= 4 && 'xl:grid-cols-4',
@@ -158,13 +158,13 @@ export function BloquePlanes({
                             key={plan.clave}
                             data-animar
                             className={cn(
-                                'flex flex-col border-t-[3px] pt-6',
+                                'flex flex-col rounded-[24px] p-6 sm:p-8',
                                 oscuro
-                                    ? 'border-laton-400'
-                                    : 'border-bosque-800',
+                                    ? 'bg-white/6 ring-1 ring-white/10'
+                                    : 'bg-white shadow-[0_0_0_1px_rgb(30_32_35/0.08),0_12px_32px_-24px_rgb(30_32_35/0.4)]',
                             )}
                         >
-                            <h3 className="font-display text-2xl font-extrabold tracking-[-0.03em]">
+                            <h3 className="font-display text-[1.4rem] font-bold tracking-[-0.02em]">
                                 {plan.nombre}
                             </h3>
                             {plan.descripcion && (
@@ -195,14 +195,24 @@ export function BloquePlanes({
                                         </span>
                                     </>
                                 ) : (
-                                    <span className="font-display text-[1.6rem] leading-none font-extrabold tracking-[-0.03em]">
+                                    <span
+                                        className={cn(
+                                            'inline-flex rounded-full px-3 py-1 text-sm font-semibold',
+                                            oscuro
+                                                ? 'bg-white/10'
+                                                : 'bg-salvia-100 text-tinta/80',
+                                        )}
+                                    >
                                         Precio a cotizar
                                     </span>
                                 )}
                             </p>
                             <ul
                                 className={cn(
-                                    'mt-6 space-y-1.5 text-[15px]',
+                                    'mt-6 space-y-1.5 border-t pt-6 text-[15px]',
+                                    oscuro
+                                        ? 'border-white/10'
+                                        : 'border-tinta/8',
                                     tenue,
                                 )}
                             >
@@ -242,7 +252,7 @@ export function BloquePlanes({
                                                         'mt-1 size-4 shrink-0',
                                                         oscuro
                                                             ? 'text-laton-300'
-                                                            : 'text-bosque-600',
+                                                            : 'text-tinta/45',
                                                     )}
                                                 />
                                                 {etiquetaModulo(m)}
@@ -402,7 +412,7 @@ export function BloqueSolicitudDemo({
                         texto={contenido.texto}
                         className={cn(
                             'mt-5 max-w-[52ch] text-[17px] leading-relaxed',
-                            oscuro ? 'text-[#d5e3da]' : 'text-tinta/70',
+                            oscuro ? 'text-[#c9ccd1]' : 'text-tinta/70',
                         )}
                     />
                     <ListaPuntos
@@ -412,7 +422,7 @@ export function BloqueSolicitudDemo({
                     />
                 </div>
 
-                <div className="rounded-xl bg-papel p-5 text-tinta shadow-lg sm:p-8">
+                <div className="rounded-[28px] bg-white p-5 text-tinta shadow-[0_30px_60px_-30px_rgb(0_0_0/0.5)] sm:p-8">
                     <AnimatePresence mode="wait" initial={false}>
                         {enviado ? (
                             <motion.div
@@ -639,7 +649,7 @@ export function BloqueSolicitudDemo({
                                     <button
                                         type="submit"
                                         disabled={form.processing}
-                                        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-bosque-800 px-6 text-[15px] font-semibold text-papel transition-colors hover:bg-bosque-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-laton-400 disabled:opacity-70"
+                                        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-tinta px-6 text-[15px] font-semibold text-papel transition-colors hover:bg-bosque-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-laton-400 disabled:opacity-70"
                                     >
                                         {form.processing && (
                                             <LoaderCircle
@@ -796,7 +806,7 @@ export function BloquePreguntas({
                         texto={contenido.texto}
                         className={cn(
                             'mt-4 text-[17px]',
-                            oscuro ? 'text-[#d5e3da]' : 'text-tinta/70',
+                            oscuro ? 'text-[#c9ccd1]' : 'text-tinta/70',
                         )}
                     />
                 </div>
@@ -865,7 +875,7 @@ export function BloquePreguntas({
                                                 className={cn(
                                                     'max-w-[62ch] pr-9 pb-6 text-[16px] leading-relaxed',
                                                     oscuro
-                                                        ? 'text-[#d5e3da]'
+                                                        ? 'text-[#c9ccd1]'
                                                         : 'text-tinta/70',
                                                 )}
                                             />
@@ -984,7 +994,7 @@ export function BloqueContacto({
                 texto={contenido.texto}
                 className={cn(
                     'mt-4 max-w-2xl text-[17px]',
-                    oscuro ? 'text-[#d5e3da]' : 'text-tinta/70',
+                    oscuro ? 'text-[#c9ccd1]' : 'text-tinta/70',
                 )}
             />
             <ul className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
@@ -1000,7 +1010,7 @@ export function BloqueContacto({
                         <p
                             className={cn(
                                 'mt-2 text-[15px] leading-relaxed',
-                                oscuro ? 'text-[#d5e3da]/80' : 'text-tinta/70',
+                                oscuro ? 'text-[#c9ccd1]/80' : 'text-tinta/70',
                             )}
                         >
                             {c.descripcion}

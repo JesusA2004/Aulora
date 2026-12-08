@@ -11,7 +11,11 @@ export function SimboloAulora({
     className?: string;
     tono?: 'bosque' | 'claro';
 }) {
-    const trazo = tono === 'claro' ? '#F7F8F5' : '#193F35';
+    const trazo =
+        tono === 'claro'
+            ? 'var(--marca-claro, #F7F8F5)'
+            : 'var(--marca-trazo, #193F35)';
+    const acento = 'var(--marca-acento, #D7A76B)';
 
     return (
         <svg
@@ -22,21 +26,21 @@ export function SimboloAulora({
         >
             <path
                 d="M6 25V17C6 11.477 10.477 7 16 7C21.523 7 26 11.477 26 17V25"
-                stroke={trazo}
+                style={{ stroke: trazo }}
                 strokeWidth="3"
                 strokeLinecap="round"
             />
             <path
                 d="M11.5 25V18C11.5 15.515 13.515 13.5 16 13.5C18.485 13.5 20.5 15.515 20.5 18V25"
-                stroke={trazo}
+                style={{ stroke: trazo }}
                 strokeOpacity="0.45"
                 strokeWidth="3"
                 strokeLinecap="round"
             />
-            <circle cx="16" cy="3.2" r="2.2" fill="#D7A76B" />
+            <circle cx="16" cy="3.2" r="2.2" style={{ fill: acento }} />
             <path
                 d="M3 27.5H29"
-                stroke="#D7A76B"
+                style={{ stroke: acento }}
                 strokeWidth="2"
                 strokeLinecap="round"
             />
@@ -57,7 +61,9 @@ export function LogotipoAulora({
             <span
                 className={cn(
                     'font-display text-[1.2rem] font-extrabold tracking-[-0.03em]',
-                    tono === 'claro' ? 'text-[#F7F8F5]' : 'text-[#193F35]',
+                    tono === 'claro'
+                        ? 'text-[var(--marca-claro,#F7F8F5)]'
+                        : 'text-[var(--marca-trazo,#193F35)]',
                 )}
             >
                 aulora

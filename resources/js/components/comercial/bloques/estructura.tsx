@@ -334,7 +334,7 @@ export function BloquePie({ contenido, enEditor }: PropsBloque<ContenidoPie>) {
                 <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
                     <div className="max-w-sm">
                         <LogotipoAulora tono="claro" />
-                        <p className="mt-4 text-sm leading-relaxed text-[#d5e3da]/80">
+                        <p className="mt-4 text-sm leading-relaxed text-[#c9ccd1]/80">
                             {contenido.descripcion}
                         </p>
                         {contenido.mostrarInstalar && !enEditor && (
@@ -353,7 +353,7 @@ export function BloquePie({ contenido, enEditor }: PropsBloque<ContenidoPie>) {
                                             <EnlaceMenu
                                                 enlace={e}
                                                 enEditor={enEditor}
-                                                className="inline-flex min-h-9 items-center text-sm text-[#d5e3da]/80 transition-colors hover:text-papel focus-visible:outline-2 focus-visible:outline-laton-400"
+                                                className="inline-flex min-h-9 items-center text-sm text-[#c9ccd1]/80 transition-colors hover:text-papel focus-visible:outline-2 focus-visible:outline-laton-400"
                                             />
                                         </li>
                                     ))}
@@ -362,14 +362,13 @@ export function BloquePie({ contenido, enEditor }: PropsBloque<ContenidoPie>) {
                         ))}
                     </div>
                 </div>
-                <div className="mt-14 flex flex-col gap-3 border-t border-papel/10 pt-6 text-xs text-[#d5e3da]/65 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mt-14 flex flex-col gap-3 border-t border-papel/10 pt-6 text-xs text-[#c9ccd1]/65 sm:flex-row sm:items-center sm:justify-between">
                     <p>
                         © {anio} {contenido.legal}
                     </p>
                     <p>Hecho en México para escuelas de México.</p>
                 </div>
             </div>
-            <div aria-hidden="true" className="h-1.5 bg-laton-400" />
         </footer>
     );
 }

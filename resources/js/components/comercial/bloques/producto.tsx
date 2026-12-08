@@ -6,7 +6,6 @@ import type {
     CampoEsquema,
     PropsBloque,
 } from '@/components/comercial/bloques/tipos';
-import { ArcoFondo } from '@/components/comercial/bloques/presentacion';
 import { alumnosEjemplo } from '@/components/comercial/demo/datos-ejemplo';
 import type { AlumnoEjemplo } from '@/components/comercial/demo/datos-ejemplo';
 import { DemoExpedienteMovil } from '@/components/comercial/demo/demo-expediente-movil';
@@ -30,7 +29,7 @@ import {
     textos,
 } from '@/components/comercial/primitivas';
 import type { Fondo } from '@/components/comercial/primitivas';
-import { SimboloAulora } from '@/components/sistema/marca';
+import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { ModuloCatalogo } from '@/types/auth';
 
@@ -92,7 +91,7 @@ export function BloqueModulos({
     const oscuro = esOscuro(contenido.fondo);
     const disponibles = catalogo.filter((m) => m.disponible);
     const preparacion = catalogo.filter((m) => !m.disponible);
-    const tenue = oscuro ? 'text-[#d5e3da]/75' : 'text-tinta/65';
+    const tenue = oscuro ? 'text-[#c9ccd1]/75' : 'text-tinta/65';
 
     return (
         <Seccion
@@ -124,23 +123,35 @@ export function BloqueModulos({
                     <h3 className="mt-14 font-display text-lg font-bold">
                         Disponibles hoy
                     </h3>
-                    <ul className="mt-4 grid border-t border-current/10 sm:grid-cols-2 lg:grid-cols-3">
-                        {disponibles.map((m) => (
+                    <ul
+                        className={cn(
+                            'mt-5 grid gap-px overflow-hidden rounded-[24px] sm:grid-cols-2 lg:grid-cols-3',
+                            oscuro
+                                ? 'bg-white/10 ring-1 ring-white/10'
+                                : 'bg-tinta/[0.08] ring-1 ring-tinta/[0.08]',
+                        )}
+                    >
+                        {disponibles.map((m, i) => (
                             <li
                                 key={m.clave}
                                 data-animar
-                                className="border-b border-current/10 py-6 sm:pr-8"
+                                className={cn(
+                                    'p-6 sm:p-7',
+                                    oscuro ? 'bg-bosque-900' : 'bg-white',
+                                    i === disponibles.length - 1 &&
+                                        disponibles.length % 3 === 1 &&
+                                        'lg:col-span-3',
+                                    i === disponibles.length - 1 &&
+                                        disponibles.length % 2 === 1 &&
+                                        'sm:max-lg:col-span-2',
+                                )}
                             >
-                                <p className="flex items-center gap-2.5 font-display text-[1.15rem] font-bold tracking-tight">
-                                    <span
-                                        aria-hidden="true"
-                                        className="h-[3px] w-4 rounded-full bg-laton-400"
-                                    />
+                                <p className="font-display text-[1.1rem] font-semibold tracking-tight">
                                     {m.etiqueta}
                                 </p>
                                 <p
                                     className={cn(
-                                        'mt-2 text-[15px] leading-relaxed',
+                                        'mt-2 max-w-[44ch] text-[15px] leading-relaxed',
                                         tenue,
                                     )}
                                 >
@@ -167,7 +178,7 @@ export function BloqueModulos({
                                             className={cn(
                                                 'rounded-full border px-3.5 py-1.5 text-sm',
                                                 oscuro
-                                                    ? 'border-papel/20 text-[#d5e3da]'
+                                                    ? 'border-papel/20 text-[#c9ccd1]'
                                                     : 'border-tinta/12 text-tinta/70',
                                             )}
                                         >
@@ -360,29 +371,30 @@ export function BloqueDemostraciones({
 }: PropsBloque<ContenidoDemostraciones>) {
     const escenas = contenido.escenas ?? [];
     const [activa, setActiva] = useState(0);
-    const refs = useRef<(HTMLElement | null)[]>([]);
+    const refs = useRef<(HTMLButtonElement | null)[]>([]);
+    const idBase = useId();
     const oscuro = esOscuro(contenido.fondo);
-    const tenue = oscuro ? 'text-[#d5e3da]/80' : 'text-tinta/70';
+    const tenue = oscuro ? 'text-[#c9ccd1]/80' : 'text-tinta/65';
+    const indice = Math.min(activa, Math.max(escenas.length - 1, 0));
+    const actual = escenas[indice];
 
-    useEffect(() => {
-        const observador = new IntersectionObserver(
-            (entradas) => {
-                entradas.forEach((e) => {
-                    if (e.isIntersecting) {
-                        setActiva(
-                            Number((e.target as HTMLElement).dataset.indice),
-                        );
-                    }
-                });
-            },
-            { rootMargin: '-45% 0px -45% 0px' },
-        );
-        refs.current.forEach((el) => el && observador.observe(el));
+    function alTeclado(e: KeyboardEvent<HTMLButtonElement>) {
+        const delta =
+            e.key === 'ArrowDown' || e.key === 'ArrowRight'
+                ? 1
+                : e.key === 'ArrowUp' || e.key === 'ArrowLeft'
+                  ? -1
+                  : 0;
 
-        return () => observador.disconnect();
-    }, [escenas.length]);
+        if (!delta) {
+            return;
+        }
 
-    const actual = escenas[Math.min(activa, escenas.length - 1)];
+        e.preventDefault();
+        const siguiente = (indice + delta + escenas.length) % escenas.length;
+        setActiva(siguiente);
+        refs.current[siguiente]?.focus();
+    }
 
     return (
         <Seccion
@@ -400,71 +412,127 @@ export function BloqueDemostraciones({
                 />
             </div>
 
-            <div className="mt-12 grid gap-10 lg:mt-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
-                <ol className="space-y-16 lg:space-y-0">
-                    {escenas.map((e, i) => (
-                        <li
-                            key={`${e.titulo}${i}`}
-                            ref={(el) => {
-                                refs.current[i] = el;
-                            }}
-                            data-indice={i}
-                            className="lg:flex lg:min-h-[68vh] lg:flex-col lg:justify-center"
-                        >
-                            <div
+            <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
+                <div
+                    role="tablist"
+                    aria-orientation="vertical"
+                    aria-label={contenido.titulo}
+                    className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0"
+                >
+                    {escenas.map((e, i) => {
+                        const seleccionada = i === indice;
+
+                        return (
+                            <button
+                                key={`${e.titulo}${i}`}
+                                ref={(el) => {
+                                    refs.current[i] = el;
+                                }}
+                                type="button"
+                                role="tab"
+                                id={`${idBase}-tab-${i}`}
+                                aria-selected={seleccionada}
+                                aria-controls={`${idBase}-panel`}
+                                tabIndex={seleccionada ? 0 : -1}
+                                onClick={() => setActiva(i)}
+                                onKeyDown={alTeclado}
                                 className={cn(
-                                    'border-l-[3px] pl-5 transition-[border-color,opacity] duration-300',
-                                    i === activa
-                                        ? 'border-laton-400 lg:opacity-100'
-                                        : 'border-current/10 lg:opacity-45',
+                                    'group relative shrink-0 rounded-2xl text-left transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-laton-400',
+                                    'px-4 py-3 lg:px-5 lg:py-4',
+                                    seleccionada
+                                        ? oscuro
+                                            ? 'bg-white/8'
+                                            : 'bg-white shadow-[0_0_0_1px_rgb(30_32_35/0.08),0_8px_24px_-16px_rgb(30_32_35/0.35)]'
+                                        : oscuro
+                                          ? 'hover:bg-white/5'
+                                          : 'hover:bg-tinta/[0.035]',
                                 )}
                             >
-                                <h3 className="font-display text-[1.6rem] leading-tight font-extrabold tracking-[-0.03em]">
-                                    {e.titulo}
-                                </h3>
-                                <Parrafos
-                                    texto={e.texto}
-                                    className={cn(
-                                        'mt-3 max-w-[48ch] text-[16px] leading-relaxed',
-                                        tenue,
+                                <span className="flex items-center gap-3">
+                                    <span
+                                        aria-hidden="true"
+                                        className={cn(
+                                            'size-2 shrink-0 rounded-full transition-colors',
+                                            seleccionada
+                                                ? 'bg-laton-400'
+                                                : 'bg-current/20',
+                                        )}
+                                    />
+                                    <span className="font-display text-[15px] font-semibold whitespace-nowrap lg:text-[1.15rem] lg:whitespace-normal">
+                                        {e.titulo}
+                                    </span>
+                                </span>
+                                <AnimatePresence initial={false}>
+                                    {seleccionada && (
+                                        <motion.div
+                                            initial={{ height: 0, opacity: 0 }}
+                                            animate={{
+                                                height: 'auto',
+                                                opacity: 1,
+                                            }}
+                                            exit={{ height: 0, opacity: 0 }}
+                                            transition={{
+                                                duration: 0.28,
+                                                ease: [0.22, 1, 0.36, 1],
+                                            }}
+                                            className="hidden overflow-hidden pl-5 lg:block"
+                                        >
+                                            <Parrafos
+                                                texto={e.texto}
+                                                className={cn(
+                                                    'mt-2 max-w-[46ch] text-[15px] leading-relaxed',
+                                                    tenue,
+                                                )}
+                                            />
+                                            <ListaPuntos
+                                                puntos={textos(e.puntos)}
+                                                oscuro={oscuro}
+                                                className="mt-3 text-[14px]"
+                                            />
+                                        </motion.div>
                                     )}
-                                />
-                                <ListaPuntos
-                                    puntos={textos(e.puntos)}
-                                    oscuro={oscuro}
-                                    className="mt-4 text-[15px]"
-                                />
-                            </div>
-                            <div className="mt-8 lg:hidden">
-                                <DemoPorClave demo={e.demo} />
-                            </div>
-                        </li>
-                    ))}
-                </ol>
-                <div className="hidden lg:block">
-                    <div className="sticky top-[calc(50vh-230px)] flex h-[460px] items-center">
-                        <AnimatePresence mode="wait" initial={false}>
-                            {actual && (
-                                <motion.div
-                                    key={`${activa}-${actual.demo}`}
-                                    initial={{
-                                        opacity: 0,
-                                        y: 16,
-                                        scale: 0.985,
-                                    }}
-                                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                                    exit={{ opacity: 0, y: -12, scale: 0.985 }}
-                                    transition={{
-                                        duration: 0.32,
-                                        ease: [0.22, 1, 0.36, 1],
-                                    }}
-                                    className="w-full"
-                                >
-                                    <DemoPorClave demo={actual.demo} />
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-                    </div>
+                                </AnimatePresence>
+                            </button>
+                        );
+                    })}
+                </div>
+
+                <div
+                    role="tabpanel"
+                    id={`${idBase}-panel`}
+                    aria-labelledby={`${idBase}-tab-${indice}`}
+                    className={cn(
+                        'rounded-[28px] p-2.5 sm:p-5',
+                        oscuro ? 'bg-white/6' : 'bg-salvia-200',
+                    )}
+                >
+                    {actual && (
+                        <div className="mb-4 px-2 pt-1 lg:hidden">
+                            <Parrafos
+                                texto={actual.texto}
+                                className={cn(
+                                    'text-[15px] leading-relaxed',
+                                    tenue,
+                                )}
+                            />
+                        </div>
+                    )}
+                    <AnimatePresence mode="wait" initial={false}>
+                        {actual && (
+                            <motion.div
+                                key={`${indice}-${actual.demo}`}
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -6 }}
+                                transition={{
+                                    duration: 0.24,
+                                    ease: [0.22, 1, 0.36, 1],
+                                }}
+                            >
+                                <DemoPorClave demo={actual.demo} />
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 </div>
             </div>
         </Seccion>
@@ -613,7 +681,7 @@ export function BloqueBeneficios({
                 texto={contenido.texto}
                 className={cn(
                     'mt-4 max-w-2xl text-[17px]',
-                    oscuro ? 'text-[#d5e3da]' : 'text-tinta/70',
+                    oscuro ? 'text-[#c9ccd1]' : 'text-tinta/70',
                 )}
             />
 
@@ -622,8 +690,10 @@ export function BloqueBeneficios({
                 aria-label="Beneficios por área"
                 onKeyDown={alTeclear}
                 className={cn(
-                    'mt-10 flex gap-1 overflow-x-auto rounded-lg p-1 sm:inline-flex',
-                    oscuro ? 'bg-bosque-900' : 'bg-white/70',
+                    'mt-10 flex gap-1 overflow-x-auto rounded-full p-1 sm:inline-flex',
+                    oscuro
+                        ? 'bg-bosque-950'
+                        : 'bg-white shadow-[0_0_0_1px_rgb(30_32_35/0.08)]',
                 )}
             >
                 {perfiles.map((p, i) => (
@@ -640,13 +710,13 @@ export function BloqueBeneficios({
                         tabIndex={i === activo ? 0 : -1}
                         onClick={() => setActivo(i)}
                         className={cn(
-                            'relative h-10 shrink-0 rounded-md px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-laton-400',
+                            'relative h-10 shrink-0 rounded-full px-5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-laton-400',
                             i === activo
                                 ? oscuro
                                     ? 'text-tinta'
                                     : 'text-papel'
                                 : oscuro
-                                  ? 'text-[#d5e3da]'
+                                  ? 'text-[#c9ccd1]'
                                   : 'text-tinta/65 hover:text-tinta',
                         )}
                     >
@@ -659,8 +729,8 @@ export function BloqueBeneficios({
                                     damping: 36,
                                 }}
                                 className={cn(
-                                    'absolute inset-0 rounded-md',
-                                    oscuro ? 'bg-laton-400' : 'bg-bosque-800',
+                                    'absolute inset-0 rounded-full',
+                                    oscuro ? 'bg-laton-400' : 'bg-tinta',
                                 )}
                             />
                         )}
@@ -694,9 +764,15 @@ export function BloqueBeneficios({
                                         key={p}
                                         className="flex gap-3 py-3.5 text-[16px]"
                                     >
-                                        <SimboloAulora
-                                            tono={oscuro ? 'claro' : 'bosque'}
-                                            className="mt-0.5 size-5 shrink-0"
+                                        <Check
+                                            aria-hidden="true"
+                                            strokeWidth={2.5}
+                                            className={cn(
+                                                'mt-0.5 size-[18px] shrink-0',
+                                                oscuro
+                                                    ? 'text-laton-400'
+                                                    : 'text-tinta/45',
+                                            )}
                                         />
                                         {p}
                                     </li>
@@ -837,10 +913,6 @@ export function BloqueMultiInstitucion({
             enEditor={enEditor}
             className="py-20 sm:py-28"
         >
-            <ArcoFondo
-                oscuro={oscuro}
-                className="pointer-events-none absolute top-10 -left-40 w-[640px] opacity-70"
-            />
             <div className="relative grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
                 <div>
                     <TituloSeccion>{contenido.titulo}</TituloSeccion>
@@ -848,7 +920,7 @@ export function BloqueMultiInstitucion({
                         texto={contenido.texto}
                         className={cn(
                             'mt-5 max-w-[58ch] text-[17px] leading-relaxed',
-                            oscuro ? 'text-[#d5e3da]' : 'text-tinta/70',
+                            oscuro ? 'text-[#c9ccd1]' : 'text-tinta/70',
                         )}
                     />
                     <ListaPuntos
@@ -882,7 +954,7 @@ export function BloqueMultiInstitucion({
                                                 ? 'border-papel bg-papel text-tinta'
                                                 : 'border-bosque-800 bg-bosque-800 text-papel'
                                             : oscuro
-                                              ? 'border-papel/20 text-[#d5e3da] hover:border-papel/50'
+                                              ? 'border-papel/20 text-[#c9ccd1] hover:border-papel/50'
                                               : 'border-tinta/15 hover:border-tinta/35',
                                     )}
                                 >
@@ -1030,7 +1102,7 @@ export function BloqueMultiInstitucion({
                         <p
                             className={cn(
                                 'mt-3 text-xs',
-                                oscuro ? 'text-[#d5e3da]/70' : 'text-tinta/55',
+                                oscuro ? 'text-[#c9ccd1]/70' : 'text-tinta/55',
                             )}
                         >
                             Colegios ficticios para ilustrar la personalización.
@@ -1104,7 +1176,7 @@ export function BloqueExpedientes({
     enEditor,
 }: PropsBloque<ContenidoExpedientes>) {
     const oscuro = esOscuro(contenido.fondo);
-    const tenue = oscuro ? 'text-[#d5e3da]/80' : 'text-tinta/70';
+    const tenue = oscuro ? 'text-[#c9ccd1]/80' : 'text-tinta/70';
 
     return (
         <Seccion
@@ -1164,7 +1236,7 @@ export function BloqueExpedientes({
                     {contenido.nota && (
                         <p
                             className={cn(
-                                'mt-8 border-l-[3px] border-laton-400 pl-4 text-sm',
+                                'mt-8 rounded-[18px] bg-laton-200/60 px-4 py-3 text-sm text-tinta/75',
                                 tenue,
                             )}
                         >

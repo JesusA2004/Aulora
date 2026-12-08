@@ -16,8 +16,8 @@ export type Fondo = 'papel' | 'blanco' | 'salvia' | 'bosque';
 export const opcionesFondo: { valor: Fondo; etiqueta: string }[] = [
     { valor: 'papel', etiqueta: 'Papel' },
     { valor: 'blanco', etiqueta: 'Blanco' },
-    { valor: 'salvia', etiqueta: 'Salvia' },
-    { valor: 'bosque', etiqueta: 'Bosque' },
+    { valor: 'salvia', etiqueta: 'Gris claro' },
+    { valor: 'bosque', etiqueta: 'Grafito' },
 ];
 
 export const campoFondo: CampoEsquema = {
@@ -30,8 +30,8 @@ export const campoFondo: CampoEsquema = {
 const clasesFondo: Record<Fondo, string> = {
     papel: 'bg-papel text-tinta',
     blanco: 'bg-white text-tinta',
-    salvia: 'bg-salvia-200 text-tinta',
-    bosque: 'bg-bosque-800 text-papel',
+    salvia: 'bg-salvia-100 text-tinta',
+    bosque: 'bg-bosque-900 text-papel',
 };
 
 export function esOscuro(fondo: Fondo | undefined): boolean {
@@ -82,7 +82,7 @@ export function Seccion({
     );
 }
 
-/** Título de sección: Manrope, sentence case, sin eyebrows. */
+/** Título de sección: Schibsted Grotesk, sentence case, sin eyebrows. */
 export function TituloSeccion({
     children,
     className,
@@ -96,7 +96,7 @@ export function TituloSeccion({
         <Etiqueta
             data-animar
             className={cn(
-                'font-display text-[2rem] leading-[1.06] font-extrabold tracking-[-0.035em] text-balance sm:text-[2.6rem]',
+                'font-display text-[2rem] leading-[1.08] font-bold tracking-[-0.03em] text-balance sm:text-[2.75rem]',
                 className,
             )}
         >
@@ -128,11 +128,12 @@ export function Parrafos({
 type VarianteAccion = 'primaria' | 'secundaria' | 'laton' | 'clara' | 'texto';
 
 const clasesAccion: Record<VarianteAccion, string> = {
-    primaria: 'bg-bosque-800 text-papel hover:bg-bosque-700',
+    primaria:
+        'bg-tinta text-papel shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_1px_2px_rgb(20_22_24/0.25)] hover:bg-bosque-700 active:translate-y-px',
     secundaria:
-        'border border-tinta/15 bg-white/60 text-bosque-800 hover:border-bosque-800/40 hover:bg-white',
-    laton: 'bg-laton-400 text-tinta hover:bg-laton-300',
-    clara: 'border border-papel/25 text-papel hover:border-papel/60 hover:bg-white/5',
+        'bg-white text-tinta shadow-[0_0_0_1px_rgb(30_32_35/0.12),0_1px_2px_rgb(30_32_35/0.06)] hover:shadow-[0_0_0_1px_rgb(30_32_35/0.3),0_1px_2px_rgb(30_32_35/0.06)] active:translate-y-px',
+    laton: 'bg-laton-400 text-tinta hover:bg-laton-300 active:translate-y-px',
+    clara: 'text-papel shadow-[0_0_0_1px_rgb(245_245_243/0.25)] hover:bg-white/8 hover:shadow-[0_0_0_1px_rgb(245_245_243/0.5)]',
     texto: 'px-0! text-current underline decoration-current/30 underline-offset-4 hover:decoration-current',
 };
 
@@ -159,9 +160,9 @@ export function Accion({
     }
 
     const clases = cn(
-        'inline-flex items-center justify-center gap-2 rounded-md font-semibold whitespace-nowrap transition-colors duration-200',
+        'inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-[background-color,box-shadow,translate] duration-200',
         'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-laton-400',
-        tamano === 'grande' ? 'h-12 px-6 text-[15px]' : 'h-10 px-4 text-sm',
+        tamano === 'grande' ? 'h-12 px-7 text-[15px]' : 'h-10 px-5 text-sm',
         clasesAccion[variante],
         className,
     );
@@ -217,7 +218,7 @@ export function Imagen({
     return (
         <div
             className={cn(
-                'overflow-hidden rounded-xl bg-salvia-100',
+                'overflow-hidden rounded-[20px] bg-salvia-100',
                 className,
             )}
         >

@@ -31,7 +31,7 @@ const suave = { type: 'spring', stiffness: 420, damping: 36 } as const;
 /** Marco de ventana de la demostración: barra con colegio de ejemplo y leyenda. */
 export function Ventana({
     titulo = 'Colegio de ejemplo',
-    color = '#193F35',
+    color = '#222528',
     logo,
     children,
     className,
@@ -45,7 +45,7 @@ export function Ventana({
     return (
         <div
             className={cn(
-                'relative flex flex-col overflow-hidden rounded-xl bg-white text-tinta shadow-[0_30px_60px_-24px_rgb(14_36_30/0.45),0_0_0_1px_rgb(23_37_31/0.08)]',
+                'relative flex flex-col overflow-hidden rounded-2xl bg-white text-tinta shadow-[0_24px_48px_-28px_rgb(20_22_24/0.35),0_0_0_1px_rgb(30_32_35/0.08)]',
                 className,
             )}
         >
@@ -105,7 +105,7 @@ function Pildora({
         <span
             className={cn(
                 'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium',
-                tono === 'bien' && 'bg-[#e2efe7] text-bosque-600',
+                tono === 'bien' && 'bg-[#e3f1e6] text-[#2f7a46]',
                 tono === 'alerta' && 'bg-miel-100 text-[#9a6416]',
                 tono === 'neutro' && 'bg-salvia-100 text-bosque-700',
             )}
@@ -500,7 +500,7 @@ export function VistaCaja({
                                                     onChange={() =>
                                                         alternar(c.id)
                                                     }
-                                                    className="size-4 accent-[#193F35]"
+                                                    className="size-4 accent-[#222528]"
                                                 />
                                                 <span className="min-w-0 flex-1">
                                                     <span className="block truncate text-[13px] font-medium">
@@ -809,7 +809,7 @@ export function DemoProducto({ className }: { className?: string }) {
                                                 'relative flex h-11 w-full items-center justify-center gap-2 px-3 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-laton-400 sm:h-9 sm:justify-start sm:rounded-md',
                                                 activa
                                                     ? 'text-white'
-                                                    : 'text-[#d5e3da]/75 hover:text-white',
+                                                    : 'text-[#c9ccd1]/75 hover:text-white',
                                             )}
                                         >
                                             {activa && (

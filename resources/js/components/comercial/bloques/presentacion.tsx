@@ -43,12 +43,12 @@ function ArcoFondo({
         >
             <path
                 d="M6 25V17C6 11.477 10.477 7 16 7C21.523 7 26 11.477 26 17V25"
-                stroke={oscuro ? '#2a5646' : '#c6dacd'}
+                stroke={oscuro ? '#3a3e43' : '#dadad6'}
                 strokeWidth="0.18"
             />
             <path
                 d="M11.5 25V18C11.5 15.515 13.515 13.5 16 13.5C18.485 13.5 20.5 15.515 20.5 18V25"
-                stroke={oscuro ? '#22513f' : '#dde9e1'}
+                stroke={oscuro ? '#2e3236' : '#e9e9e6'}
                 strokeWidth="0.18"
             />
         </svg>
@@ -131,78 +131,82 @@ export function BloqueHero({
             enEditor={enEditor}
             contenedor={false}
         >
-            <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-5 pt-10 pb-0 sm:px-8 sm:pt-16 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-16 lg:pt-20">
-                <div className="max-w-xl">
+            <div className="mx-auto max-w-[1200px] px-5 pt-12 sm:px-8 sm:pt-20 lg:pt-24">
+                <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
                     <h1
                         data-animar
-                        className="font-display text-[2.6rem] leading-[1.02] font-extrabold tracking-[-0.045em] text-balance sm:text-[3.6rem] lg:text-[4.1rem]"
+                        className="font-display text-[2.7rem] leading-[0.98] font-bold tracking-[-0.045em] text-balance sm:text-[4rem] lg:col-span-7 lg:text-[4.9rem]"
                     >
                         {contenido.titulo}
                     </h1>
-                    <p
-                        data-animar
-                        className={cn(
-                            'mt-6 max-w-[52ch] text-[17px] leading-relaxed sm:text-lg',
-                            oscuro ? 'text-[#d5e3da]' : 'text-tinta/75',
-                        )}
-                    >
-                        {contenido.subtitulo}
-                    </p>
-                    <div
-                        data-animar
-                        className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap"
-                    >
-                        <Accion
-                            enlace={contenido.accionPrimaria}
-                            variante={oscuro ? 'laton' : 'primaria'}
-                            tamano="grande"
-                            enEditor={enEditor}
-                        />
-                        <Accion
-                            enlace={contenido.accionSecundaria}
-                            variante={oscuro ? 'clara' : 'secundaria'}
-                            tamano="grande"
-                            enEditor={enEditor}
-                        />
-                    </div>
-                    {contenido.nota && (
+                    <div className="lg:col-span-5 lg:pb-2">
                         <p
                             data-animar
                             className={cn(
-                                'mt-6 flex items-start gap-2.5 text-sm',
-                                oscuro ? 'text-[#d5e3da]/80' : 'text-tinta/60',
+                                'max-w-[46ch] text-[17px] leading-relaxed',
+                                oscuro ? 'text-[#c9ccd1]' : 'text-tinta/70',
+                            )}
+                        >
+                            {contenido.subtitulo}
+                        </p>
+                        <div
+                            data-animar
+                            className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap"
+                        >
+                            <Accion
+                                enlace={contenido.accionPrimaria}
+                                variante={oscuro ? 'laton' : 'primaria'}
+                                tamano="grande"
+                                enEditor={enEditor}
+                            />
+                            <Accion
+                                enlace={contenido.accionSecundaria}
+                                variante={oscuro ? 'clara' : 'secundaria'}
+                                tamano="grande"
+                                enEditor={enEditor}
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    data-animar
+                    className={cn(
+                        'relative mt-12 rounded-[28px] p-2.5 sm:mt-16 sm:p-5 lg:p-8',
+                        oscuro ? 'bg-white/6' : 'bg-salvia-200',
+                    )}
+                >
+                    {contenido.nota && (
+                        <p
+                            className={cn(
+                                'mb-3 flex items-center gap-2 px-2 text-[13px] font-medium sm:mb-5 sm:px-1',
+                                oscuro ? 'text-[#c9ccd1]' : 'text-tinta/60',
                             )}
                         >
                             <span
                                 aria-hidden="true"
-                                className="mt-1.5 size-2 shrink-0 rounded-full bg-laton-400"
-                            />
+                                className="relative flex size-2"
+                            >
+                                <span className="absolute inset-0 animate-ping rounded-full bg-laton-400 opacity-60 motion-reduce:hidden" />
+                                <span className="relative size-2 rounded-full bg-laton-400" />
+                            </span>
                             {contenido.nota}
                         </p>
                     )}
-                </div>
-
-                <div data-animar className="relative z-10">
-                    {contenido.visual === 'imagen' && contenido.imagen?.url ? (
-                        <Imagen
-                            imagen={contenido.imagen}
-                            className="aspect-[4/3] shadow-lg"
-                        />
-                    ) : (
-                        <DemoProducto />
-                    )}
+                    <div className="relative z-10 mx-auto max-w-[980px]">
+                        {contenido.visual === 'imagen' &&
+                        contenido.imagen?.url ? (
+                            <Imagen
+                                imagen={contenido.imagen}
+                                className="aspect-[16/9]"
+                            />
+                        ) : (
+                            <DemoProducto />
+                        )}
+                    </div>
                 </div>
             </div>
-            {/* El horizonte de latón del símbolo: la demostración y el arco se apoyan en él. */}
-            <div className="relative mx-auto mt-8 max-w-[1200px] px-5 pb-16 sm:px-8 sm:pb-24">
-                <div className="pointer-events-none absolute right-5 bottom-[calc(100%-4px)] hidden w-[48%] sm:right-8 lg:block">
-                    <ArcoFondo oscuro={oscuro} className="w-full" />
-                </div>
-                <div
-                    aria-hidden="true"
-                    className="relative h-[3px] rounded-full bg-laton-400"
-                />
-            </div>
+            <div aria-hidden="true" className="h-16 sm:h-24" />
         </Seccion>
     );
 }
@@ -294,7 +298,7 @@ export function BloqueTextoImagen({
                         texto={contenido.texto}
                         className={cn(
                             'mt-5 max-w-[60ch] text-[17px] leading-relaxed',
-                            oscuro ? 'text-[#d5e3da]' : 'text-tinta/75',
+                            oscuro ? 'text-[#c9ccd1]' : 'text-tinta/75',
                         )}
                     />
                     <ListaPuntos
@@ -398,7 +402,7 @@ export function BloqueGaleria({
                     texto={contenido.texto}
                     className={cn(
                         'mt-4 text-[17px]',
-                        oscuro ? 'text-[#d5e3da]' : 'text-tinta/70',
+                        oscuro ? 'text-[#c9ccd1]' : 'text-tinta/70',
                     )}
                 />
             </div>
@@ -434,7 +438,7 @@ export function BloqueGaleria({
                                         className={cn(
                                             'mt-2 text-sm',
                                             oscuro
-                                                ? 'text-[#d5e3da]/80'
+                                                ? 'text-[#c9ccd1]/80'
                                                 : 'text-tinta/60',
                                         )}
                                     >
@@ -543,7 +547,7 @@ export function BloqueCifras({
                 texto={contenido.texto}
                 className={cn(
                     'mt-4 max-w-2xl text-[17px]',
-                    oscuro ? 'text-[#d5e3da]' : 'text-tinta/70',
+                    oscuro ? 'text-[#c9ccd1]' : 'text-tinta/70',
                 )}
             />
             <dl
@@ -586,7 +590,7 @@ export function BloqueCifras({
                                         className={cn(
                                             'mt-1 block text-sm',
                                             oscuro
-                                                ? 'text-[#d5e3da]/80'
+                                                ? 'text-[#c9ccd1]/80'
                                                 : 'text-tinta/65',
                                         )}
                                     >
@@ -659,7 +663,7 @@ export function BloqueLlamada({
                         texto={contenido.texto}
                         className={cn(
                             'mt-4 max-w-xl text-[17px]',
-                            oscuro ? 'text-[#d5e3da]' : 'text-tinta/70',
+                            oscuro ? 'text-[#c9ccd1]' : 'text-tinta/70',
                         )}
                     />
                 </div>
@@ -783,7 +787,7 @@ export function BloqueVideo({
                     texto={contenido.texto}
                     className={cn(
                         'mt-4 text-[17px]',
-                        oscuro ? 'text-[#d5e3da]' : 'text-tinta/70',
+                        oscuro ? 'text-[#c9ccd1]' : 'text-tinta/70',
                     )}
                 />
             </div>

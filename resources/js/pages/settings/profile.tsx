@@ -17,7 +17,11 @@ type Props = {
     roles: string[];
 };
 
-export default function Perfil({ perfil, nombre_institucion: institucion, roles }: Props) {
+export default function Perfil({
+    perfil,
+    nombre_institucion: institucion,
+    roles,
+}: Props) {
     const form = useForm({
         name: perfil.name,
         apellidos: perfil.apellidos ?? '',

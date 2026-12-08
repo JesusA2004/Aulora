@@ -18,6 +18,9 @@ export default defineConfig({
                 bunny('Manrope', {
                     weights: [500, 600, 700, 800],
                 }),
+                bunny('Schibsted Grotesk', {
+                    weights: [400, 500, 600, 700, 800],
+                }),
             ],
         }),
         inertia(),

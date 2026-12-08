@@ -38,7 +38,7 @@ export function DemoExpedienteMovil({ className }: { className?: string }) {
             ctx.lineWidth = 2.2;
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
-            ctx.strokeStyle = '#193F35';
+            ctx.strokeStyle = '#1e2023';
         }
 
         setTrazos(0);
