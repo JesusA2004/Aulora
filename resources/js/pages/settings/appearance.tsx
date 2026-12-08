@@ -1,32 +1,17 @@
 import { Head } from '@inertiajs/react';
 import AppearanceTabs from '@/components/appearance-tabs';
-import Heading from '@/components/heading';
-import { edit as editAppearance } from '@/routes/appearance';
+import { SeccionCuenta } from '@/components/cuenta/seccion';
 
-export default function Appearance() {
+export default function Apariencia() {
     return (
         <>
-            <Head title="Appearance settings" />
-
-            <h1 className="sr-only">Appearance settings</h1>
-
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Appearance settings"
-                    description="Update the appearance settings for your account"
-                />
+            <Head title="Apariencia" />
+            <SeccionCuenta
+                titulo="Tema"
+                descripcion="Se guarda en este navegador. En otros equipos puedes elegir uno distinto."
+            >
                 <AppearanceTabs />
-            </div>
+            </SeccionCuenta>
         </>
     );
 }
-
-Appearance.layout = {
-    breadcrumbs: [
-        {
-            title: 'Appearance settings',
-            href: editAppearance(),
-        },
-    ],
-};

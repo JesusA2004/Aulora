@@ -28,7 +28,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('inicio', absolute: false));
     }
 
     public function test_users_can_not_authenticate_with_invalid_password()
@@ -66,5 +66,28 @@ class AuthenticationTest extends TestCase
         ]);
 
         $response->assertTooManyRequests();
+    }
+
+    public function test_platform_staff_is_sent_to_the_platform(): void
+    {
+        $user = User::factory()->plataforma()->create();
+
+        $this->actingAs($user)->get(route('inicio'))->assertRedirect(route('plataforma.inicio'));
+    }
+
+    public function test_deactivated_users_lose_their_session(): void
+    {
+        $user = User::factory()->create(['activo' => false]);
+
+        $this->actingAs($user)->get(route('inicio'))->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
+    public function test_users_without_institution_lose_their_session(): void
+    {
+        $user = User::factory()->create(['institucion_id' => null]);
+
+        $this->actingAs($user)->get(route('inicio'))->assertRedirect(route('login'));
+        $this->assertGuest();
     }
 }

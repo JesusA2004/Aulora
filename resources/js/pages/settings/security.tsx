@@ -1,132 +1,148 @@
-import { Form, Head } from '@inertiajs/react';
-import { useRef } from 'react';
+import { Head, useForm } from '@inertiajs/react';
+import { LoaderCircle } from 'lucide-react';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
-import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
+import { DosPasos } from '@/components/cuenta/dos-pasos';
+import { SeccionCuenta } from '@/components/cuenta/seccion';
+import { SesionesActivas } from '@/components/cuenta/sesiones-activas';
+import type { Sesion } from '@/components/cuenta/sesiones-activas';
 import PasswordInput from '@/components/password-input';
+import { Campo } from '@/components/sistema/campo';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { edit } from '@/routes/security';
 
-// oxfmt-ignore
 type Props = {
     passwordRules: string;
+    canManageTwoFactor: boolean;
+    twoFactorEnabled?: boolean;
+    twoFactorPending?: boolean;
+    sesiones: Sesion[];
 };
 
-export default function Security(props: Props) {
-    const passwordInput = useRef<HTMLInputElement>(null);
-    const currentPasswordInput = useRef<HTMLInputElement>(null);
+export default function Seguridad({
+    passwordRules,
+    canManageTwoFactor,
+    twoFactorEnabled = false,
+    twoFactorPending = false,
+    sesiones,
+}: Props) {
+    const form = useForm({
+        current_password: '',
+        password: '',
+        password_confirmation: '',
+    });
+
+    const guardar = (e: React.FormEvent) => {
+        e.preventDefault();
+        form.submit(SecurityController.update(), {
+            preserveScroll: true,
+            onSuccess: () => form.reset(),
+            onError: () =>
+                form.reset(
+                    'password',
+                    'password_confirmation',
+                    'current_password',
+                ),
+        });
+    };
 
     return (
         <>
-            <Head title="Security settings" />
-
-            <h1 className="sr-only">Security settings</h1>
+            <Head title="Seguridad de la cuenta" />
 
             <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Update password"
-                    description="Ensure your account is using a long, random password to stay secure"
-                />
-
-                <Form
-                    {...SecurityController.update.form()}
-                    options={{
-                        preserveScroll: true,
-                    }}
-                    resetOnError={[
-                        'password',
-                        'password_confirmation',
-                        'current_password',
-                    ]}
-                    resetOnSuccess
-                    onError={(errors) => {
-                        if (errors.password) {
-                            passwordInput.current?.focus();
-                        }
-
-                        if (errors.current_password) {
-                            currentPasswordInput.current?.focus();
-                        }
-                    }}
-                    className="space-y-6"
+                <SeccionCuenta
+                    titulo="Contraseña"
+                    descripcion="Usa una contraseña larga que no uses en otros sitios."
                 >
-                    {({ errors, processing }) => (
-                        <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="current_password">
-                                    Current password
-                                </Label>
-
+                    <form
+                        onSubmit={guardar}
+                        className="grid max-w-md gap-4"
+                        noValidate
+                    >
+                        <Campo
+                            etiqueta="Contraseña actual"
+                            error={form.errors.current_password}
+                        >
+                            {(p) => (
                                 <PasswordInput
-                                    id="current_password"
-                                    ref={currentPasswordInput}
-                                    name="current_password"
-                                    className="mt-1 block w-full"
+                                    {...p}
                                     autoComplete="current-password"
-                                    placeholder="Current password"
+                                    value={form.data.current_password}
+                                    onChange={(e) =>
+                                        form.setData(
+                                            'current_password',
+                                            e.target.value,
+                                        )
+                                    }
                                 />
-
-                                <InputError message={errors.current_password} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="password">New password</Label>
-
+                            )}
+                        </Campo>
+                        <Campo
+                            etiqueta="Contraseña nueva"
+                            error={form.errors.password}
+                        >
+                            {(p) => (
                                 <PasswordInput
-                                    id="password"
-                                    ref={passwordInput}
-                                    name="password"
-                                    className="mt-1 block w-full"
+                                    {...p}
                                     autoComplete="new-password"
-                                    placeholder="New password"
-                                    passwordrules={props.passwordRules}
+                                    passwordrules={passwordRules}
+                                    value={form.data.password}
+                                    onChange={(e) =>
+                                        form.setData('password', e.target.value)
+                                    }
                                 />
-
-                                <InputError message={errors.password} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">
-                                    Confirm password
-                                </Label>
-
+                            )}
+                        </Campo>
+                        <Campo
+                            etiqueta="Confirma la contraseña nueva"
+                            error={form.errors.password_confirmation}
+                        >
+                            {(p) => (
                                 <PasswordInput
-                                    id="password_confirmation"
-                                    name="password_confirmation"
-                                    className="mt-1 block w-full"
+                                    {...p}
                                     autoComplete="new-password"
-                                    placeholder="Confirm password"
-                                    passwordrules={props.passwordRules}
+                                    passwordrules={passwordRules}
+                                    value={form.data.password_confirmation}
+                                    onChange={(e) =>
+                                        form.setData(
+                                            'password_confirmation',
+                                            e.target.value,
+                                        )
+                                    }
                                 />
+                            )}
+                        </Campo>
+                        <div className="flex items-center gap-3">
+                            <Button
+                                type="submit"
+                                disabled={form.processing}
+                                data-test="update-password-button"
+                            >
+                                {form.processing && (
+                                    <LoaderCircle
+                                        className="animate-spin"
+                                        aria-hidden="true"
+                                    />
+                                )}
+                                Cambiar contraseña
+                            </Button>
+                            {form.recentlySuccessful && (
+                                <span className="animate-aparecer text-sm text-success">
+                                    Contraseña actualizada
+                                </span>
+                            )}
+                        </div>
+                    </form>
+                </SeccionCuenta>
 
-                                <InputError
-                                    message={errors.password_confirmation}
-                                />
-                            </div>
+                {canManageTwoFactor && (
+                    <DosPasos
+                        activa={twoFactorEnabled}
+                        pendiente={twoFactorPending}
+                    />
+                )}
 
-                            <div className="flex items-center gap-4">
-                                <Button
-                                    disabled={processing}
-                                    data-test="update-password-button"
-                                >
-                                    Save
-                                </Button>
-                            </div>
-                        </>
-                    )}
-                </Form>
+                <SesionesActivas sesiones={sesiones} />
             </div>
         </>
     );
 }
-
-Security.layout = {
-    breadcrumbs: [
-        {
-            title: 'Security settings',
-            href: edit(),
-        },
-    ],
-};

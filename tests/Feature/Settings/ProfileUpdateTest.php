@@ -18,7 +18,7 @@ class ProfileUpdateTest extends TestCase
             ->actingAs($user)
             ->get(route('profile.edit'));
 
-        $response->assertOk();
+        $response->assertOk()->assertInertia(fn ($page) => $page->component('settings/profile')->where('perfil.email', $user->email));
     }
 
     public function test_profile_information_can_be_updated()
@@ -104,39 +104,48 @@ class ProfileUpdateTest extends TestCase
         $this->assertNotNull($user->refresh()->email_verified_at);
     }
 
-    public function test_user_can_delete_their_account()
+    public function test_apellidos_and_telefono_can_be_updated(): void
     {
         $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
-            ->delete(route('profile.destroy'), [
-                'password' => 'password',
-            ]);
+        $this->actingAs($user)
+            ->patch(route('profile.update'), [
+                'name' => 'Lucía',
+                'apellidos' => 'Ortega Paz',
+                'telefono' => '33 1234 5678',
+                'email' => $user->email,
+            ])
+            ->assertSessionHasNoErrors();
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect(route('home'));
-
-        $this->assertGuest();
-        $this->assertNull($user->fresh());
+        $user->refresh();
+        $this->assertSame('Ortega Paz', $user->apellidos);
+        $this->assertSame('3312345678', $user->telefono);
     }
 
-    public function test_correct_password_must_be_provided_to_delete_account()
+    public function test_telefono_must_have_ten_digits(): void
     {
         $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
+        $this->actingAs($user)
             ->from(route('profile.edit'))
-            ->delete(route('profile.destroy'), [
-                'password' => 'wrong-password',
-            ]);
+            ->patch(route('profile.update'), ['name' => 'Lucía', 'telefono' => '12345', 'email' => $user->email])
+            ->assertSessionHasErrors('telefono');
+    }
 
-        $response
-            ->assertSessionHasErrors('password')
-            ->assertRedirect(route('profile.edit'));
+    public function test_accounts_cannot_be_deleted_from_settings(): void
+    {
+        $user = User::factory()->create();
 
+        $this->actingAs($user)->delete('/settings/profile', ['password' => 'password'])->assertStatus(405);
         $this->assertNotNull($user->fresh());
+    }
+
+    public function test_platform_staff_can_use_settings(): void
+    {
+        $user = User::factory()->plataforma()->create();
+
+        $this->actingAs($user)->get(route('profile.edit'))->assertOk();
+        $this->actingAs($user)->get(route('security.edit'))->assertOk();
+        $this->actingAs($user)->get(route('appearance.edit'))->assertOk();
     }
 }
