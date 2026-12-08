@@ -1,8 +1,9 @@
-import { Component, useEffect } from 'react';
+import { Component, useEffect, useLayoutEffect } from 'react';
 import type { CSSProperties, ErrorInfo, ReactNode } from 'react';
 import { ScrollTrigger } from '@/components/comercial/animaciones';
 import { bloques as registro } from '@/components/comercial/bloques/registro';
 import type { BloquePagina } from '@/components/comercial/bloques/tipos';
+import { forzarModoClaro } from '@/hooks/use-appearance';
 
 /**
  * Tokens claros fijos: la página comercial siempre se ve con la paleta de
@@ -141,6 +142,14 @@ export function RenderizadorPagina({
     const cuerpo = visibles.filter(
         (b) => b.tipo !== 'navegacion' && b.tipo !== 'pie',
     );
+
+    // La página pública siempre es clara, aunque el sistema esté en modo oscuro
+    // (las variantes `dark:` de los campos se aplican a todo lo que cuelga de html.dark).
+    useLayoutEffect(() => {
+        if (!enEditor) {
+            return forzarModoClaro();
+        }
+    }, [enEditor]);
 
     useEffect(() => {
         // Las imágenes y fuentes cambian alturas: recalcula los disparadores al cargar.

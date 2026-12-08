@@ -46,7 +46,10 @@ const applyTheme = (appearance: Appearance): void => {
         return;
     }
 
-    const isDark = isDarkMode(appearance);
+    // Las páginas públicas (landing y páginas del Studio) siempre son claras.
+    const isDark =
+        document.documentElement.dataset.paginaClara === undefined &&
+        isDarkMode(appearance);
 
     document.documentElement.classList.toggle('dark', isDark);
     document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
@@ -69,6 +72,17 @@ const mediaQuery = (): MediaQueryList | null => {
 };
 
 const handleSystemThemeChange = (): void => applyTheme(currentAppearance);
+
+/** Fuerza el modo claro mientras se muestra una página pública. Devuelve la función para soltarlo. */
+export function forzarModoClaro(): () => void {
+    document.documentElement.dataset.paginaClara = '';
+    applyTheme(currentAppearance);
+
+    return () => {
+        delete document.documentElement.dataset.paginaClara;
+        applyTheme(currentAppearance);
+    };
+}
 
 export function initializeTheme(): void {
     if (typeof window === 'undefined') {

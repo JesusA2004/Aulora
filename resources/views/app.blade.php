@@ -1,5 +1,10 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+@php
+    // La landing y las páginas públicas del Studio siempre se muestran claras.
+    $paginaClara = in_array($page['component'] ?? '', ['welcome', 'publico/pagina'], true)
+        || str_starts_with($page['component'] ?? '', 'publico/');
+@endphp
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ! $paginaClara && ($appearance ?? 'system') == 'dark']) @if ($paginaClara) data-pagina-clara @endif>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +14,7 @@
             (function() {
                 const appearance = '{{ $appearance ?? "system" }}';
 
-                if (appearance === 'system') {
+                if (appearance === 'system' && !document.documentElement.hasAttribute('data-pagina-clara')) {
                     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
                     if (prefersDark) {
