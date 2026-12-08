@@ -1,0 +1,286 @@
+import { Link } from '@inertiajs/react';
+import { useRef } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
+import { useAnimacionBloque } from '@/components/comercial/animaciones';
+import type {
+    CampoEsquema,
+    EnlaceBloque,
+    ImagenBloque,
+    PresetAnimacion,
+} from '@/components/comercial/bloques/tipos';
+import { cn } from '@/lib/utils';
+
+/** Fondos permitidos en los bloques comerciales. La página comercial siempre es clara: usa la paleta de marca, no los tokens que cambian en modo oscuro. */
+export type Fondo = 'papel' | 'blanco' | 'salvia' | 'bosque';
+
+export const opcionesFondo: { valor: Fondo; etiqueta: string }[] = [
+    { valor: 'papel', etiqueta: 'Papel' },
+    { valor: 'blanco', etiqueta: 'Blanco' },
+    { valor: 'salvia', etiqueta: 'Salvia' },
+    { valor: 'bosque', etiqueta: 'Bosque' },
+];
+
+export const campoFondo: CampoEsquema = {
+    tipo: 'seleccion',
+    clave: 'fondo',
+    etiqueta: 'Fondo',
+    opciones: opcionesFondo,
+};
+
+const clasesFondo: Record<Fondo, string> = {
+    papel: 'bg-papel text-tinta',
+    blanco: 'bg-white text-tinta',
+    salvia: 'bg-salvia-200 text-tinta',
+    bosque: 'bg-bosque-800 text-papel',
+};
+
+export function esOscuro(fondo: Fondo | undefined): boolean {
+    return fondo === 'bosque';
+}
+
+export function Seccion({
+    id,
+    fondo = 'papel',
+    animacion,
+    enEditor,
+    className,
+    contenedor = true,
+    etiqueta,
+    children,
+}: {
+    id?: string;
+    fondo?: Fondo;
+    animacion: PresetAnimacion;
+    enEditor?: boolean;
+    className?: string;
+    contenedor?: boolean;
+    etiqueta?: string;
+    children: ReactNode;
+}) {
+    const ref = useRef<HTMLElement>(null);
+    useAnimacionBloque(ref, animacion, enEditor);
+
+    return (
+        <section
+            ref={ref}
+            id={id || undefined}
+            aria-label={etiqueta}
+            className={cn(
+                'relative scroll-mt-20 overflow-hidden',
+                clasesFondo[fondo] ?? clasesFondo.papel,
+                className,
+            )}
+        >
+            {contenedor ? (
+                <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8">
+                    {children}
+                </div>
+            ) : (
+                children
+            )}
+        </section>
+    );
+}
+
+/** Título de sección: Manrope, sentence case, sin eyebrows. */
+export function TituloSeccion({
+    children,
+    className,
+    como: Etiqueta = 'h2',
+}: {
+    children: ReactNode;
+    className?: string;
+    como?: 'h1' | 'h2' | 'h3';
+}) {
+    return (
+        <Etiqueta
+            data-animar
+            className={cn(
+                'font-display text-[2rem] leading-[1.06] font-extrabold tracking-[-0.035em] text-balance sm:text-[2.6rem]',
+                className,
+            )}
+        >
+            {children}
+        </Etiqueta>
+    );
+}
+
+export function Parrafos({
+    texto,
+    className,
+}: {
+    texto: string | undefined;
+    className?: string;
+}) {
+    if (!texto) {
+        return null;
+    }
+
+    return (
+        <div className={cn('space-y-3', className)}>
+            {texto.split(/\n{2,}/).map((p, i) => (
+                <p key={i}>{p}</p>
+            ))}
+        </div>
+    );
+}
+
+type VarianteAccion = 'primaria' | 'secundaria' | 'laton' | 'clara' | 'texto';
+
+const clasesAccion: Record<VarianteAccion, string> = {
+    primaria: 'bg-bosque-800 text-papel hover:bg-bosque-700',
+    secundaria:
+        'border border-tinta/15 bg-white/60 text-bosque-800 hover:border-bosque-800/40 hover:bg-white',
+    laton: 'bg-laton-400 text-tinta hover:bg-laton-300',
+    clara: 'border border-papel/25 text-papel hover:border-papel/60 hover:bg-white/5',
+    texto: 'px-0! text-current underline decoration-current/30 underline-offset-4 hover:decoration-current',
+};
+
+/**
+ * Llamada a la acción. Usa <Link> de Inertia para rutas internas, <a> para
+ * anclas y sitios externos; en el editor del Studio no navega.
+ */
+export function Accion({
+    enlace,
+    variante = 'primaria',
+    className,
+    enEditor,
+    tamano = 'normal',
+    ...resto
+}: {
+    enlace: EnlaceBloque | undefined;
+    variante?: VarianteAccion;
+    className?: string;
+    enEditor?: boolean;
+    tamano?: 'normal' | 'grande';
+} & Omit<ComponentProps<'a'>, 'href'>) {
+    if (!enlace?.texto) {
+        return null;
+    }
+
+    const clases = cn(
+        'inline-flex items-center justify-center gap-2 rounded-md font-semibold whitespace-nowrap transition-colors duration-200',
+        'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-laton-400',
+        tamano === 'grande' ? 'h-12 px-6 text-[15px]' : 'h-10 px-4 text-sm',
+        clasesAccion[variante],
+        className,
+    );
+
+    if (enEditor) {
+        return <span className={clases}>{enlace.texto}</span>;
+    }
+
+    const href = enlace.href || '#';
+    const interno = href.startsWith('/') && !href.startsWith('//');
+
+    if (interno) {
+        return (
+            <Link
+                href={href}
+                className={clases}
+                {...(resto as Record<string, unknown>)}
+            >
+                {enlace.texto}
+            </Link>
+        );
+    }
+
+    const externo = /^https?:\/\//.test(href);
+
+    return (
+        <a
+            href={href}
+            className={clases}
+            {...(externo
+                ? { target: '_blank', rel: 'noopener noreferrer' }
+                : {})}
+            {...resto}
+        >
+            {enlace.texto}
+        </a>
+    );
+}
+
+export function Imagen({
+    imagen,
+    className,
+    zoom,
+}: {
+    imagen: ImagenBloque | undefined;
+    className?: string;
+    zoom?: boolean;
+}) {
+    if (!imagen?.url) {
+        return null;
+    }
+
+    return (
+        <div
+            className={cn(
+                'overflow-hidden rounded-xl bg-salvia-100',
+                className,
+            )}
+        >
+            <img
+                src={imagen.url}
+                alt={imagen.alt ?? ''}
+                loading="lazy"
+                decoding="async"
+                data-zoom={zoom ? '' : undefined}
+                className="size-full object-cover"
+            />
+        </div>
+    );
+}
+
+/** Lista con viñeta de latón: el horizonte del símbolo en pequeño. */
+export function ListaPuntos({
+    puntos,
+    oscuro,
+    className,
+}: {
+    puntos: string[] | undefined;
+    oscuro?: boolean;
+    className?: string;
+}) {
+    if (!puntos?.length) {
+        return null;
+    }
+
+    return (
+        <ul className={cn('space-y-2.5', className)}>
+            {puntos.map((p, i) => (
+                <li key={i} data-animar className="flex gap-3">
+                    <span
+                        aria-hidden="true"
+                        className={cn(
+                            'mt-[0.7em] h-[2px] w-3 shrink-0 rounded-full',
+                            oscuro ? 'bg-laton-300' : 'bg-laton-400',
+                        )}
+                    />
+                    <span>{p}</span>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+/** Normaliza una lista de textos que el Studio puede guardar como string[] o {texto}[]. */
+export function textos(valor: unknown): string[] {
+    if (!Array.isArray(valor)) {
+        return [];
+    }
+
+    return valor
+        .map((v) =>
+            typeof v === 'string'
+                ? v
+                : typeof v === 'object' &&
+                    v &&
+                    'texto' in v &&
+                    typeof (v as { texto: unknown }).texto === 'string'
+                  ? (v as { texto: string }).texto
+                  : '',
+        )
+        .filter(Boolean);
+}

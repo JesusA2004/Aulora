@@ -1,0 +1,1178 @@
+import { usePage } from '@inertiajs/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useId, useRef, useState } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
+import type {
+    CampoEsquema,
+    PropsBloque,
+} from '@/components/comercial/bloques/tipos';
+import { ArcoFondo } from '@/components/comercial/bloques/presentacion';
+import { alumnosEjemplo } from '@/components/comercial/demo/datos-ejemplo';
+import type { AlumnoEjemplo } from '@/components/comercial/demo/datos-ejemplo';
+import { DemoExpedienteMovil } from '@/components/comercial/demo/demo-expediente-movil';
+import {
+    DemoEstructura,
+    DemoReportes,
+} from '@/components/comercial/demo/demo-modulos';
+import {
+    Ventana,
+    VistaAlumnos,
+    VistaCaja,
+    VistaCalendario,
+} from '@/components/comercial/demo/demo-producto';
+import {
+    ListaPuntos,
+    Parrafos,
+    Seccion,
+    TituloSeccion,
+    campoFondo,
+    esOscuro,
+    textos,
+} from '@/components/comercial/primitivas';
+import type { Fondo } from '@/components/comercial/primitivas';
+import { SimboloAulora } from '@/components/sistema/marca';
+import { cn } from '@/lib/utils';
+import type { ModuloCatalogo } from '@/types/auth';
+
+const campoId: CampoEsquema = {
+    tipo: 'texto',
+    clave: 'ancla',
+    etiqueta: 'Ancla (id para enlazar con #)',
+    maximo: 40,
+};
+const campoPunto: CampoEsquema[] = [
+    { tipo: 'texto', clave: 'texto', etiqueta: 'Punto', maximo: 160 },
+];
+
+/* ------------------------------------------------------- Catálogo módulos */
+
+export type ContenidoModulos = {
+    ancla: string;
+    titulo: string;
+    texto: string;
+    mostrarEnPreparacion: boolean;
+    fondo: Fondo;
+};
+
+export const modulosPorDefecto: ContenidoModulos = {
+    ancla: 'modulos',
+    titulo: 'Un módulo para cada área del colegio',
+    texto: 'Contratas los módulos que tu plan incluye y el menú muestra solo esos. Los que todavía estamos construyendo aparecen marcados: nunca fingen funcionar.',
+    mostrarEnPreparacion: true,
+    fondo: 'blanco',
+};
+
+export const modulosEsquema: CampoEsquema[] = [
+    { tipo: 'texto', clave: 'titulo', etiqueta: 'Título', maximo: 100 },
+    { tipo: 'textoLargo', clave: 'texto', etiqueta: 'Texto', maximo: 400 },
+    {
+        tipo: 'interruptor',
+        clave: 'mostrarEnPreparacion',
+        etiqueta: 'Mostrar módulos en preparación',
+    },
+    campoFondo,
+    campoId,
+];
+
+function useCatalogoModulos(): ModuloCatalogo[] {
+    const props = usePage().props as {
+        modulos?: ModuloCatalogo[];
+        catalogoModulos?: ModuloCatalogo[];
+    };
+
+    return props.modulos ?? props.catalogoModulos ?? [];
+}
+
+export function BloqueModulos({
+    contenido,
+    animacion,
+    enEditor,
+}: PropsBloque<ContenidoModulos>) {
+    const catalogo = useCatalogoModulos();
+    const oscuro = esOscuro(contenido.fondo);
+    const disponibles = catalogo.filter((m) => m.disponible);
+    const preparacion = catalogo.filter((m) => !m.disponible);
+    const tenue = oscuro ? 'text-[#d5e3da]/75' : 'text-tinta/65';
+
+    return (
+        <Seccion
+            id={contenido.ancla}
+            fondo={contenido.fondo}
+            animacion={animacion}
+            enEditor={enEditor}
+            className="py-20 sm:py-28"
+        >
+            <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
+                <TituloSeccion className="max-w-lg">
+                    {contenido.titulo}
+                </TituloSeccion>
+                <Parrafos
+                    texto={contenido.texto}
+                    className={cn('text-[17px] leading-relaxed lg:pt-2', tenue)}
+                />
+            </div>
+
+            {catalogo.length === 0 ? (
+                enEditor && (
+                    <p className="mt-10 text-sm opacity-70">
+                        El catálogo de módulos se muestra con los datos del
+                        sistema.
+                    </p>
+                )
+            ) : (
+                <>
+                    <h3 className="mt-14 font-display text-lg font-bold">
+                        Disponibles hoy
+                    </h3>
+                    <ul className="mt-4 grid border-t border-current/10 sm:grid-cols-2 lg:grid-cols-3">
+                        {disponibles.map((m) => (
+                            <li
+                                key={m.clave}
+                                data-animar
+                                className="border-b border-current/10 py-6 sm:pr-8"
+                            >
+                                <p className="flex items-center gap-2.5 font-display text-[1.15rem] font-bold tracking-tight">
+                                    <span
+                                        aria-hidden="true"
+                                        className="h-[3px] w-4 rounded-full bg-laton-400"
+                                    />
+                                    {m.etiqueta}
+                                </p>
+                                <p
+                                    className={cn(
+                                        'mt-2 text-[15px] leading-relaxed',
+                                        tenue,
+                                    )}
+                                >
+                                    {m.descripcion}
+                                </p>
+                            </li>
+                        ))}
+                    </ul>
+                    {contenido.mostrarEnPreparacion &&
+                        preparacion.length > 0 && (
+                            <>
+                                <h3 className="mt-14 font-display text-lg font-bold">
+                                    En preparación
+                                </h3>
+                                <p className={cn('mt-1 text-sm', tenue)}>
+                                    Se activan en tu cuenta cuando estén listos,
+                                    sin migraciones ni reinstalaciones.
+                                </p>
+                                <ul className="mt-5 flex flex-wrap gap-2">
+                                    {preparacion.map((m) => (
+                                        <li
+                                            key={m.clave}
+                                            title={m.descripcion}
+                                            className={cn(
+                                                'rounded-full border px-3.5 py-1.5 text-sm',
+                                                oscuro
+                                                    ? 'border-papel/20 text-[#d5e3da]'
+                                                    : 'border-tinta/12 text-tinta/70',
+                                            )}
+                                        >
+                                            {m.etiqueta}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </>
+                        )}
+                </>
+            )}
+        </Seccion>
+    );
+}
+
+/* -------------------------------------------- Demostraciones por módulo */
+
+export type DemoDisponible =
+    | 'alumnos'
+    | 'caja'
+    | 'calendario'
+    | 'reportes'
+    | 'estructura'
+    | 'expediente';
+
+export const opcionesDemo: { valor: DemoDisponible; etiqueta: string }[] = [
+    { valor: 'alumnos', etiqueta: 'Alumnos y expediente' },
+    { valor: 'caja', etiqueta: 'Caja: registrar pago' },
+    { valor: 'calendario', etiqueta: 'Calendario escolar' },
+    { valor: 'reportes', etiqueta: 'Constructor de reportes' },
+    { valor: 'estructura', etiqueta: 'Planteles, niveles y grupos' },
+    { valor: 'expediente', etiqueta: 'Foto y firma desde el celular' },
+];
+
+export type ContenidoDemostraciones = {
+    ancla: string;
+    titulo: string;
+    texto: string;
+    escenas: {
+        titulo: string;
+        texto: string;
+        puntos: { texto: string }[];
+        demo: DemoDisponible;
+    }[];
+    fondo: Fondo;
+};
+
+export const demostracionesPorDefecto: ContenidoDemostraciones = {
+    ancla: 'producto',
+    titulo: 'Así se trabaja con Aulora',
+    texto: 'Cada pantalla de esta sección es una versión pequeña del sistema. Puedes usarlas.',
+    escenas: [
+        {
+            titulo: 'Inscripciones y control escolar',
+            texto: 'Alumnos, tutores y grupos en un solo registro. Altas, bajas y reinscripciones quedan en el historial, con quién y cuándo.',
+            puntos: [
+                { texto: 'Búsqueda por nombre, matrícula o grupo' },
+                { texto: 'Expediente con documentos y consentimientos' },
+            ],
+            demo: 'alumnos',
+        },
+        {
+            titulo: 'Colegiaturas y caja',
+            texto: 'Generas los cargos del mes para todo el colegio y en caja eliges qué paga cada familia. El recibo sale con folio y el saldo se actualiza al instante.',
+            puntos: [
+                { texto: 'Becas, descuentos y recargos por concepto' },
+                { texto: 'Un doble clic no duplica el pago' },
+                { texto: 'Pagos cancelados con motivo, nunca borrados' },
+            ],
+            demo: 'caja',
+        },
+        {
+            titulo: 'Planteles, ciclos y grupos',
+            texto: 'Organiza tu institución como realmente es: planteles con sus niveles, grados y grupos, y un ciclo escolar activo a la vez.',
+            puntos: [
+                { texto: 'Preescolar, primaria, secundaria y bachillerato' },
+                { texto: 'Cambio de ciclo sin perder el historial' },
+            ],
+            demo: 'estructura',
+        },
+        {
+            titulo: 'Reportes que tú armas',
+            texto: 'Eliges los campos y Aulora arma la tabla. La descargas en PDF con el logo de tu colegio o en Excel para seguir trabajando.',
+            puntos: [
+                { texto: 'Cada campo respeta los permisos de quien consulta' },
+                { texto: 'Guarda tus reportes frecuentes' },
+            ],
+            demo: 'reportes',
+        },
+        {
+            titulo: 'Calendario escolar',
+            texto: 'Suspensiones, evaluaciones, eventos y fechas de pago en un mismo calendario para todo el personal.',
+            puntos: [],
+            demo: 'calendario',
+        },
+    ],
+    fondo: 'papel',
+};
+
+export const demostracionesEsquema: CampoEsquema[] = [
+    { tipo: 'texto', clave: 'titulo', etiqueta: 'Título', maximo: 100 },
+    { tipo: 'textoLargo', clave: 'texto', etiqueta: 'Texto', maximo: 300 },
+    {
+        tipo: 'lista',
+        clave: 'escenas',
+        etiqueta: 'Escenas',
+        maximo: 8,
+        elemento: [
+            { tipo: 'texto', clave: 'titulo', etiqueta: 'Título', maximo: 80 },
+            {
+                tipo: 'textoLargo',
+                clave: 'texto',
+                etiqueta: 'Texto',
+                maximo: 400,
+            },
+            {
+                tipo: 'lista',
+                clave: 'puntos',
+                etiqueta: 'Puntos',
+                elemento: campoPunto,
+                maximo: 5,
+            },
+            {
+                tipo: 'seleccion',
+                clave: 'demo',
+                etiqueta: 'Demostración',
+                opciones: opcionesDemo,
+            },
+        ],
+    },
+    campoFondo,
+    campoId,
+];
+
+function DemoAlumnosSuelta() {
+    const [alumnos] = useState<AlumnoEjemplo[]>(alumnosEjemplo);
+
+    return <VistaAlumnos alumnos={alumnos} />;
+}
+
+function DemoCajaSuelta() {
+    const [alumnos, setAlumnos] = useState<AlumnoEjemplo[]>(alumnosEjemplo);
+    const [id, setId] = useState(alumnosEjemplo[0].id);
+
+    return (
+        <VistaCaja
+            alumnos={alumnos}
+            alumnoId={id}
+            onCambiarAlumno={setId}
+            onPagar={(alumnoId, cargos) =>
+                setAlumnos((l) =>
+                    l.map((a) =>
+                        a.id === alumnoId
+                            ? {
+                                  ...a,
+                                  cargos: a.cargos.map((c) =>
+                                      cargos.includes(c.id)
+                                          ? { ...c, pagado: true }
+                                          : c,
+                                  ),
+                              }
+                            : a,
+                    ),
+                )
+            }
+        />
+    );
+}
+
+export function DemoPorClave({ demo }: { demo: DemoDisponible }) {
+    if (demo === 'expediente') {
+        return <DemoExpedienteMovil />;
+    }
+
+    const vistas: Record<Exclude<DemoDisponible, 'expediente'>, ReactNode> = {
+        alumnos: <DemoAlumnosSuelta />,
+        caja: <DemoCajaSuelta />,
+        calendario: <VistaCalendario />,
+        reportes: <DemoReportes />,
+        estructura: <DemoEstructura />,
+    };
+
+    return <Ventana className="h-[440px] w-full">{vistas[demo]}</Ventana>;
+}
+
+export function BloqueDemostraciones({
+    contenido,
+    animacion,
+    enEditor,
+}: PropsBloque<ContenidoDemostraciones>) {
+    const escenas = contenido.escenas ?? [];
+    const [activa, setActiva] = useState(0);
+    const refs = useRef<(HTMLElement | null)[]>([]);
+    const oscuro = esOscuro(contenido.fondo);
+    const tenue = oscuro ? 'text-[#d5e3da]/80' : 'text-tinta/70';
+
+    useEffect(() => {
+        const observador = new IntersectionObserver(
+            (entradas) => {
+                entradas.forEach((e) => {
+                    if (e.isIntersecting) {
+                        setActiva(
+                            Number((e.target as HTMLElement).dataset.indice),
+                        );
+                    }
+                });
+            },
+            { rootMargin: '-45% 0px -45% 0px' },
+        );
+        refs.current.forEach((el) => el && observador.observe(el));
+
+        return () => observador.disconnect();
+    }, [escenas.length]);
+
+    const actual = escenas[Math.min(activa, escenas.length - 1)];
+
+    return (
+        <Seccion
+            id={contenido.ancla}
+            fondo={contenido.fondo}
+            animacion={animacion}
+            enEditor={enEditor}
+            className="py-20 sm:py-28"
+        >
+            <div className="max-w-2xl">
+                <TituloSeccion>{contenido.titulo}</TituloSeccion>
+                <Parrafos
+                    texto={contenido.texto}
+                    className={cn('mt-4 text-[17px]', tenue)}
+                />
+            </div>
+
+            <div className="mt-12 grid gap-10 lg:mt-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
+                <ol className="space-y-16 lg:space-y-0">
+                    {escenas.map((e, i) => (
+                        <li
+                            key={`${e.titulo}${i}`}
+                            ref={(el) => {
+                                refs.current[i] = el;
+                            }}
+                            data-indice={i}
+                            className="lg:flex lg:min-h-[68vh] lg:flex-col lg:justify-center"
+                        >
+                            <div
+                                className={cn(
+                                    'border-l-[3px] pl-5 transition-[border-color,opacity] duration-300',
+                                    i === activa
+                                        ? 'border-laton-400 lg:opacity-100'
+                                        : 'border-current/10 lg:opacity-45',
+                                )}
+                            >
+                                <h3 className="font-display text-[1.6rem] leading-tight font-extrabold tracking-[-0.03em]">
+                                    {e.titulo}
+                                </h3>
+                                <Parrafos
+                                    texto={e.texto}
+                                    className={cn(
+                                        'mt-3 max-w-[48ch] text-[16px] leading-relaxed',
+                                        tenue,
+                                    )}
+                                />
+                                <ListaPuntos
+                                    puntos={textos(e.puntos)}
+                                    oscuro={oscuro}
+                                    className="mt-4 text-[15px]"
+                                />
+                            </div>
+                            <div className="mt-8 lg:hidden">
+                                <DemoPorClave demo={e.demo} />
+                            </div>
+                        </li>
+                    ))}
+                </ol>
+                <div className="hidden lg:block">
+                    <div className="sticky top-[calc(50vh-230px)] flex h-[460px] items-center">
+                        <AnimatePresence mode="wait" initial={false}>
+                            {actual && (
+                                <motion.div
+                                    key={`${activa}-${actual.demo}`}
+                                    initial={{
+                                        opacity: 0,
+                                        y: 16,
+                                        scale: 0.985,
+                                    }}
+                                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                                    exit={{ opacity: 0, y: -12, scale: 0.985 }}
+                                    transition={{
+                                        duration: 0.32,
+                                        ease: [0.22, 1, 0.36, 1],
+                                    }}
+                                    className="w-full"
+                                >
+                                    <DemoPorClave demo={actual.demo} />
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </div>
+                </div>
+            </div>
+        </Seccion>
+    );
+}
+
+/* ------------------------------------------------------------- Beneficios */
+
+export type ContenidoBeneficios = {
+    ancla: string;
+    titulo: string;
+    texto: string;
+    perfiles: { nombre: string; titulo: string; puntos: { texto: string }[] }[];
+    fondo: Fondo;
+};
+
+export const beneficiosPorDefecto: ContenidoBeneficios = {
+    ancla: 'beneficios',
+    titulo: 'Cada área trabaja en lo suyo, con la misma información',
+    texto: '',
+    perfiles: [
+        {
+            nombre: 'Dirección',
+            titulo: 'Sabes cómo está tu colegio sin pedir reportes por correo.',
+            puntos: [
+                {
+                    texto: 'Tablero con inscripción, cobranza y adeudos del ciclo actual',
+                },
+                { texto: 'Todos los planteles en una vista, o uno por uno' },
+                { texto: 'Bitácora de quién hizo cada cambio' },
+                {
+                    texto: 'Roles y permisos por persona: cada quien ve lo que le toca',
+                },
+            ],
+        },
+        {
+            nombre: 'Administración',
+            titulo: 'Cobras, concilias y cierras el mes en menos pasos.',
+            puntos: [
+                {
+                    texto: 'Colegiaturas del mes generadas para todos los alumnos a la vez',
+                },
+                { texto: 'Recibos con folio consecutivo por institución' },
+                { texto: 'Estados de cuenta por familia, listos para enviar' },
+                { texto: 'Reportes de ingresos y adeudos en PDF y Excel' },
+            ],
+        },
+        {
+            nombre: 'Control escolar',
+            titulo: 'Expedientes completos, sin carpetas ni copias.',
+            puntos: [
+                { texto: 'Documentos fotografiados desde el celular' },
+                { texto: 'Consentimientos firmados por tutores a distancia' },
+                { texto: 'Avisos de documentos pendientes por alumno' },
+                { texto: 'Altas, bajas y cambios de grupo con historial' },
+            ],
+        },
+        {
+            nombre: 'Docentes',
+            titulo: 'Consultan a sus grupos desde cualquier dispositivo.',
+            puntos: [
+                { texto: 'Lista de alumnos y datos de contacto de tutores' },
+                { texto: 'Calendario escolar con evaluaciones y suspensiones' },
+                { texto: 'Su propio expediente de personal en orden' },
+            ],
+        },
+    ],
+    fondo: 'salvia',
+};
+
+export const beneficiosEsquema: CampoEsquema[] = [
+    { tipo: 'texto', clave: 'titulo', etiqueta: 'Título', maximo: 100 },
+    { tipo: 'textoLargo', clave: 'texto', etiqueta: 'Texto', maximo: 300 },
+    {
+        tipo: 'lista',
+        clave: 'perfiles',
+        etiqueta: 'Perfiles',
+        maximo: 5,
+        elemento: [
+            {
+                tipo: 'texto',
+                clave: 'nombre',
+                etiqueta: 'Perfil (pestaña)',
+                maximo: 24,
+            },
+            {
+                tipo: 'texto',
+                clave: 'titulo',
+                etiqueta: 'Frase principal',
+                maximo: 100,
+            },
+            {
+                tipo: 'lista',
+                clave: 'puntos',
+                etiqueta: 'Beneficios',
+                elemento: campoPunto,
+                maximo: 6,
+            },
+        ],
+    },
+    campoFondo,
+    campoId,
+];
+
+export function BloqueBeneficios({
+    contenido,
+    animacion,
+    enEditor,
+}: PropsBloque<ContenidoBeneficios>) {
+    const perfiles = contenido.perfiles ?? [];
+    const [activo, setActivo] = useState(0);
+    const base = useId();
+    const botones = useRef<(HTMLButtonElement | null)[]>([]);
+    const oscuro = esOscuro(contenido.fondo);
+    const perfil = perfiles[Math.min(activo, perfiles.length - 1)];
+
+    const alTeclear = (e: KeyboardEvent<HTMLDivElement>) => {
+        const delta =
+            e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+
+        if (e.key === 'Home' || e.key === 'End' || delta !== 0) {
+            e.preventDefault();
+            const siguiente =
+                e.key === 'Home'
+                    ? 0
+                    : e.key === 'End'
+                      ? perfiles.length - 1
+                      : (activo + delta + perfiles.length) % perfiles.length;
+            setActivo(siguiente);
+            botones.current[siguiente]?.focus();
+        }
+    };
+
+    return (
+        <Seccion
+            id={contenido.ancla}
+            fondo={contenido.fondo}
+            animacion={animacion}
+            enEditor={enEditor}
+            className="py-20 sm:py-28"
+        >
+            <TituloSeccion className="max-w-2xl">
+                {contenido.titulo}
+            </TituloSeccion>
+            <Parrafos
+                texto={contenido.texto}
+                className={cn(
+                    'mt-4 max-w-2xl text-[17px]',
+                    oscuro ? 'text-[#d5e3da]' : 'text-tinta/70',
+                )}
+            />
+
+            <div
+                role="tablist"
+                aria-label="Beneficios por área"
+                onKeyDown={alTeclear}
+                className={cn(
+                    'mt-10 flex gap-1 overflow-x-auto rounded-lg p-1 sm:inline-flex',
+                    oscuro ? 'bg-bosque-900' : 'bg-white/70',
+                )}
+            >
+                {perfiles.map((p, i) => (
+                    <button
+                        key={`${p.nombre}${i}`}
+                        ref={(el) => {
+                            botones.current[i] = el;
+                        }}
+                        id={`${base}-tab-${i}`}
+                        role="tab"
+                        type="button"
+                        aria-selected={i === activo}
+                        aria-controls={`${base}-panel`}
+                        tabIndex={i === activo ? 0 : -1}
+                        onClick={() => setActivo(i)}
+                        className={cn(
+                            'relative h-10 shrink-0 rounded-md px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-laton-400',
+                            i === activo
+                                ? oscuro
+                                    ? 'text-tinta'
+                                    : 'text-papel'
+                                : oscuro
+                                  ? 'text-[#d5e3da]'
+                                  : 'text-tinta/65 hover:text-tinta',
+                        )}
+                    >
+                        {i === activo && (
+                            <motion.span
+                                layoutId={`${base}-pestana`}
+                                transition={{
+                                    type: 'spring',
+                                    stiffness: 420,
+                                    damping: 36,
+                                }}
+                                className={cn(
+                                    'absolute inset-0 rounded-md',
+                                    oscuro ? 'bg-laton-400' : 'bg-bosque-800',
+                                )}
+                            />
+                        )}
+                        <span className="relative">{p.nombre}</span>
+                    </button>
+                ))}
+            </div>
+
+            {perfil && (
+                <div
+                    id={`${base}-panel`}
+                    role="tabpanel"
+                    aria-labelledby={`${base}-tab-${activo}`}
+                    className="mt-10 min-h-[260px]"
+                >
+                    <AnimatePresence mode="wait" initial={false}>
+                        <motion.div
+                            key={activo}
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -6 }}
+                            transition={{ duration: 0.2 }}
+                            className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-20"
+                        >
+                            <p className="font-display text-[1.75rem] leading-[1.15] font-bold tracking-[-0.03em] text-balance sm:text-[2.1rem]">
+                                {perfil.titulo}
+                            </p>
+                            <ul className="divide-y divide-current/10 border-y border-current/10">
+                                {textos(perfil.puntos).map((p) => (
+                                    <li
+                                        key={p}
+                                        className="flex gap-3 py-3.5 text-[16px]"
+                                    >
+                                        <SimboloAulora
+                                            tono={oscuro ? 'claro' : 'bosque'}
+                                            className="mt-0.5 size-5 shrink-0"
+                                        />
+                                        {p}
+                                    </li>
+                                ))}
+                            </ul>
+                        </motion.div>
+                    </AnimatePresence>
+                </div>
+            )}
+        </Seccion>
+    );
+}
+
+/* ------------------------------------------------------ Multi-institución */
+
+export type ContenidoMultiInstitucion = {
+    ancla: string;
+    titulo: string;
+    texto: string;
+    puntos: { texto: string }[];
+    colegios: { nombre: string; color: string; planteles: string }[];
+    fondo: Fondo;
+};
+
+export const multiInstitucionPorDefecto: ContenidoMultiInstitucion = {
+    ancla: 'instituciones',
+    titulo: 'Cada colegio con su nombre, su logo y sus colores',
+    texto: 'Aulora atiende a muchas instituciones, pero cada una vive en su propio espacio: sus datos, sus archivos y su imagen. Dentro de una institución puedes tener varios planteles y moverte entre ellos sin cerrar sesión.',
+    puntos: [
+        {
+            texto: 'Información separada por institución; nadie ve datos de otro colegio',
+        },
+        {
+            texto: 'Logo y colores en el sistema, los recibos y los reportes en PDF',
+        },
+        { texto: 'Varios planteles con su propia caja, grupos y personal' },
+        {
+            texto: 'Permisos por rol: dirección, control escolar, caja, contabilidad',
+        },
+    ],
+    colegios: [
+        {
+            nombre: 'Colegio Valle Alto',
+            color: '#193F35',
+            planteles: 'Plantel Centro, Plantel Norte',
+        },
+        {
+            nombre: 'Instituto Bosque Norte',
+            color: '#3D6B8C',
+            planteles: 'Plantel único',
+        },
+        {
+            nombre: 'Escuela Las Jacarandas',
+            color: '#7D3C5A',
+            planteles: 'Preescolar, Primaria',
+        },
+    ],
+    fondo: 'bosque',
+};
+
+export const multiInstitucionEsquema: CampoEsquema[] = [
+    { tipo: 'texto', clave: 'titulo', etiqueta: 'Título', maximo: 100 },
+    { tipo: 'textoLargo', clave: 'texto', etiqueta: 'Texto', maximo: 500 },
+    {
+        tipo: 'lista',
+        clave: 'puntos',
+        etiqueta: 'Puntos',
+        elemento: campoPunto,
+        maximo: 6,
+    },
+    {
+        tipo: 'lista',
+        clave: 'colegios',
+        etiqueta: 'Colegios de ejemplo',
+        maximo: 4,
+        elemento: [
+            {
+                tipo: 'texto',
+                clave: 'nombre',
+                etiqueta: 'Nombre (ficticio)',
+                maximo: 40,
+            },
+            {
+                tipo: 'color',
+                clave: 'color',
+                etiqueta: 'Color',
+                opciones: [
+                    '#193F35',
+                    '#3D6B8C',
+                    '#7D3C5A',
+                    '#A8763A',
+                    '#2E6A52',
+                    '#B4442F',
+                ],
+            },
+            {
+                tipo: 'texto',
+                clave: 'planteles',
+                etiqueta: 'Planteles (separados por coma)',
+                maximo: 80,
+            },
+        ],
+    },
+    campoFondo,
+    campoId,
+];
+
+function inicialesColegio(nombre: string): string {
+    return nombre
+        .split(/\s+/)
+        .filter((p) => p.length > 2)
+        .slice(-2)
+        .map((p) => p[0])
+        .join('')
+        .toUpperCase();
+}
+
+export function BloqueMultiInstitucion({
+    contenido,
+    animacion,
+    enEditor,
+}: PropsBloque<ContenidoMultiInstitucion>) {
+    const colegios = contenido.colegios ?? [];
+    const [activo, setActivo] = useState(0);
+    const [plantel, setPlantel] = useState(0);
+    const oscuro = esOscuro(contenido.fondo);
+    const colegio = colegios[Math.min(activo, colegios.length - 1)];
+    const planteles = (colegio?.planteles ?? '')
+        .split(',')
+        .map((p) => p.trim())
+        .filter(Boolean);
+
+    return (
+        <Seccion
+            id={contenido.ancla}
+            fondo={contenido.fondo}
+            animacion={animacion}
+            enEditor={enEditor}
+            className="py-20 sm:py-28"
+        >
+            <ArcoFondo
+                oscuro={oscuro}
+                className="pointer-events-none absolute top-10 -left-40 w-[640px] opacity-70"
+            />
+            <div className="relative grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+                <div>
+                    <TituloSeccion>{contenido.titulo}</TituloSeccion>
+                    <Parrafos
+                        texto={contenido.texto}
+                        className={cn(
+                            'mt-5 max-w-[58ch] text-[17px] leading-relaxed',
+                            oscuro ? 'text-[#d5e3da]' : 'text-tinta/70',
+                        )}
+                    />
+                    <ListaPuntos
+                        puntos={textos(contenido.puntos)}
+                        oscuro={oscuro}
+                        className="mt-7 text-[16px]"
+                    />
+                </div>
+
+                {colegio && (
+                    <div data-parallax="0.05">
+                        <div
+                            role="radiogroup"
+                            aria-label="Ver el sistema como"
+                            className="mb-4 flex flex-wrap gap-2"
+                        >
+                            {colegios.map((c, i) => (
+                                <button
+                                    key={`${c.nombre}${i}`}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={i === activo}
+                                    onClick={() => {
+                                        setActivo(i);
+                                        setPlantel(0);
+                                    }}
+                                    className={cn(
+                                        'inline-flex h-10 items-center gap-2 rounded-full border pr-4 pl-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-laton-400',
+                                        i === activo
+                                            ? oscuro
+                                                ? 'border-papel bg-papel text-tinta'
+                                                : 'border-bosque-800 bg-bosque-800 text-papel'
+                                            : oscuro
+                                              ? 'border-papel/20 text-[#d5e3da] hover:border-papel/50'
+                                              : 'border-tinta/15 hover:border-tinta/35',
+                                    )}
+                                >
+                                    <span
+                                        className="grid size-7 place-items-center rounded-full text-[11px] font-bold text-white"
+                                        style={{ backgroundColor: c.color }}
+                                    >
+                                        {inicialesColegio(c.nombre)}
+                                    </span>
+                                    {c.nombre}
+                                </button>
+                            ))}
+                        </div>
+                        <Ventana
+                            titulo={colegio.nombre}
+                            color={colegio.color}
+                            logo={
+                                <span className="text-[10px] font-bold text-white">
+                                    {inicialesColegio(colegio.nombre)}
+                                </span>
+                            }
+                            className="h-[340px]"
+                        >
+                            <div className="flex min-h-0 flex-1">
+                                <div
+                                    className="w-28 shrink-0 p-2 transition-colors duration-500 sm:w-36"
+                                    style={{ backgroundColor: colegio.color }}
+                                >
+                                    {[
+                                        'Inicio',
+                                        'Alumnos',
+                                        'Caja',
+                                        'Reportes',
+                                    ].map((n, i) => (
+                                        <div
+                                            key={n}
+                                            className={cn(
+                                                'relative mb-0.5 rounded-md px-2.5 py-2 text-[13px] font-medium text-white/80',
+                                                i === 0 &&
+                                                    'bg-white/12 text-white',
+                                            )}
+                                        >
+                                            {i === 0 && (
+                                                <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-laton-400" />
+                                            )}
+                                            {n}
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="min-w-0 flex-1 p-4">
+                                    <p
+                                        className="text-xs font-medium text-tinta/60"
+                                        id="plantel-ejemplo"
+                                    >
+                                        Plantel
+                                    </p>
+                                    <div
+                                        className="mt-1 flex flex-wrap gap-1.5"
+                                        role="group"
+                                        aria-labelledby="plantel-ejemplo"
+                                    >
+                                        {planteles.map((p, i) => (
+                                            <button
+                                                key={p}
+                                                type="button"
+                                                aria-pressed={i === plantel}
+                                                onClick={() => setPlantel(i)}
+                                                className={cn(
+                                                    'h-8 rounded-md border px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-laton-400',
+                                                    i === plantel
+                                                        ? 'border-transparent text-white'
+                                                        : 'border-tinta/12 text-tinta/70',
+                                                )}
+                                                style={
+                                                    i === plantel
+                                                        ? {
+                                                              backgroundColor:
+                                                                  colegio.color,
+                                                          }
+                                                        : undefined
+                                                }
+                                            >
+                                                {p}
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <AnimatePresence
+                                        mode="wait"
+                                        initial={false}
+                                    >
+                                        <motion.div
+                                            key={`${activo}-${plantel}`}
+                                            initial={{ opacity: 0, y: 6 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: 0 }}
+                                            transition={{ duration: 0.2 }}
+                                            className="mt-5"
+                                        >
+                                            <p className="font-display text-lg leading-tight font-bold">
+                                                Buenos días, Dirección
+                                            </p>
+                                            <p className="text-xs text-tinta/55">
+                                                {colegio.nombre} ·{' '}
+                                                {planteles[plantel] ??
+                                                    'Plantel'}
+                                            </p>
+                                            <div
+                                                className="mt-4 space-y-2"
+                                                aria-hidden="true"
+                                            >
+                                                {[78, 54, 66].map((w, i) => (
+                                                    <div
+                                                        key={i}
+                                                        className="flex items-center gap-2"
+                                                    >
+                                                        <span className="h-2 w-16 rounded bg-tinta/8" />
+                                                        <span
+                                                            className="h-2 rounded transition-[background-color] duration-500"
+                                                            style={{
+                                                                width: `${w - plantel * 9}%`,
+                                                                backgroundColor:
+                                                                    colegio.color,
+                                                                opacity:
+                                                                    1 -
+                                                                    i * 0.25,
+                                                            }}
+                                                        />
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <div
+                                                className="mt-5 inline-flex h-8 items-center rounded-md px-3 text-xs font-semibold text-white transition-colors duration-500"
+                                                style={{
+                                                    backgroundColor:
+                                                        colegio.color,
+                                                }}
+                                            >
+                                                Registrar pago
+                                            </div>
+                                        </motion.div>
+                                    </AnimatePresence>
+                                </div>
+                            </div>
+                        </Ventana>
+                        <p
+                            className={cn(
+                                'mt-3 text-xs',
+                                oscuro ? 'text-[#d5e3da]/70' : 'text-tinta/55',
+                            )}
+                        >
+                            Colegios ficticios para ilustrar la personalización.
+                        </p>
+                    </div>
+                )}
+            </div>
+        </Seccion>
+    );
+}
+
+/* ------------------------------------------------- Expedientes digitales */
+
+export type ContenidoExpedientes = {
+    ancla: string;
+    titulo: string;
+    texto: string;
+    pasos: { titulo: string; texto: string }[];
+    nota: string;
+    fondo: Fondo;
+};
+
+export const expedientesPorDefecto: ContenidoExpedientes = {
+    ancla: 'expedientes',
+    titulo: 'Expedientes digitales, desde el celular',
+    texto: 'Se acabaron las copias y las carpetas. Control escolar toma la foto del documento con el celular y el tutor firma el consentimiento desde el suyo.',
+    pasos: [
+        {
+            titulo: 'Fotografía el documento',
+            texto: 'Acta, CURP, certificados o cartilla: la cámara del celular basta. El archivo queda en el expediente del alumno.',
+        },
+        {
+            titulo: 'Envía el consentimiento',
+            texto: 'El tutor recibe un enlace seguro y firma con el dedo, sin crear cuenta ni descargar nada.',
+        },
+        {
+            titulo: 'Queda registrado',
+            texto: 'Se guarda quién firmó, cuándo y desde qué dispositivo. Puedes consultarlo o descargarlo cuando lo necesites.',
+        },
+    ],
+    nota: 'Los archivos se guardan en almacenamiento privado de tu institución y solo se abren con permiso.',
+    fondo: 'papel',
+};
+
+export const expedientesEsquema: CampoEsquema[] = [
+    { tipo: 'texto', clave: 'titulo', etiqueta: 'Título', maximo: 100 },
+    { tipo: 'textoLargo', clave: 'texto', etiqueta: 'Texto', maximo: 400 },
+    {
+        tipo: 'lista',
+        clave: 'pasos',
+        etiqueta: 'Pasos',
+        maximo: 5,
+        elemento: [
+            { tipo: 'texto', clave: 'titulo', etiqueta: 'Paso', maximo: 60 },
+            {
+                tipo: 'textoLargo',
+                clave: 'texto',
+                etiqueta: 'Descripción',
+                maximo: 240,
+            },
+        ],
+    },
+    { tipo: 'texto', clave: 'nota', etiqueta: 'Nota', maximo: 200 },
+    campoFondo,
+    campoId,
+];
+
+export function BloqueExpedientes({
+    contenido,
+    animacion,
+    enEditor,
+}: PropsBloque<ContenidoExpedientes>) {
+    const oscuro = esOscuro(contenido.fondo);
+    const tenue = oscuro ? 'text-[#d5e3da]/80' : 'text-tinta/70';
+
+    return (
+        <Seccion
+            id={contenido.ancla}
+            fondo={contenido.fondo}
+            animacion={animacion}
+            enEditor={enEditor}
+            className="py-20 sm:py-28"
+        >
+            <div className="grid items-center gap-16 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
+                <div className="order-2 pb-10 lg:order-1">
+                    <DemoExpedienteMovil />
+                </div>
+                <div className="order-1 lg:order-2">
+                    <TituloSeccion>{contenido.titulo}</TituloSeccion>
+                    <Parrafos
+                        texto={contenido.texto}
+                        className={cn(
+                            'mt-5 max-w-[56ch] text-[17px] leading-relaxed',
+                            tenue,
+                        )}
+                    />
+                    <ol className="mt-10 space-y-7">
+                        {(contenido.pasos ?? []).map((p, i) => (
+                            <li
+                                key={`${p.titulo}${i}`}
+                                data-animar
+                                className="grid grid-cols-[2.5rem_1fr] gap-4"
+                            >
+                                <span
+                                    aria-hidden="true"
+                                    className={cn(
+                                        'grid size-10 place-items-center rounded-full font-display text-base font-extrabold',
+                                        oscuro
+                                            ? 'bg-laton-400 text-tinta'
+                                            : 'bg-bosque-800 text-papel',
+                                    )}
+                                >
+                                    {i + 1}
+                                </span>
+                                <div>
+                                    <h3 className="font-display text-lg font-bold tracking-tight">
+                                        {p.titulo}
+                                    </h3>
+                                    <p
+                                        className={cn(
+                                            'mt-1 text-[15px] leading-relaxed',
+                                            tenue,
+                                        )}
+                                    >
+                                        {p.texto}
+                                    </p>
+                                </div>
+                            </li>
+                        ))}
+                    </ol>
+                    {contenido.nota && (
+                        <p
+                            className={cn(
+                                'mt-8 border-l-[3px] border-laton-400 pl-4 text-sm',
+                                tenue,
+                            )}
+                        >
+                            {contenido.nota}
+                        </p>
+                    )}
+                </div>
+            </div>
+        </Seccion>
+    );
+}

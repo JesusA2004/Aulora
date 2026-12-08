@@ -1,0 +1,76 @@
+{
+    "id": "/inicio",
+    "name": "Aulora",
+    "short_name": "Aulora",
+    "description": "Gestión escolar para colegios en México: alumnos, expedientes, cobranza y reportes.",
+    "lang": "es-MX",
+    "dir": "ltr",
+    "start_url": "/inicio",
+    "scope": "/",
+    "display": "standalone",
+    "display_override": ["window-controls-overlay", "standalone"],
+    "orientation": "any",
+    "theme_color": "#193F35",
+    "background_color": "#F7F8F5",
+    "categories": ["education", "business", "productivity"],
+    "icons": [
+        {
+            "src": "/iconos/icono-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/iconos/icono-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/iconos/icono-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "/iconos/icono-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "/favicon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Alumnos",
+            "short_name": "Alumnos",
+            "description": "Buscar alumnos y abrir su expediente",
+            "url": "/alumnos",
+            "icons": [
+                {
+                    "src": "/iconos/icono-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
+            "name": "Registrar pago",
+            "short_name": "Pagos",
+            "description": "Abrir la caja para registrar pagos",
+            "url": "/finanzas/pagos",
+            "icons": [
+                {
+                    "src": "/iconos/icono-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
+        }
+    ]
+}
