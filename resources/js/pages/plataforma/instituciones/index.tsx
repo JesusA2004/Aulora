@@ -10,6 +10,8 @@ import type {
     DatosInstitucion,
     PlanOpcion,
 } from '@/components/plataforma/campos-institucion';
+import { EstadoSuscripcion } from '@/components/plataforma/estado-suscripcion';
+import type { ResumenSuscripcion } from '@/components/plataforma/estado-suscripcion';
 import {
     BusquedaServidor,
     FiltroSegmentado,
@@ -40,12 +42,14 @@ type Fila = {
     prueba_hasta: string | null;
     creada_en: string;
     uso: { alumnos: Uso; usuarios: Uso; planteles: Uso };
+    suscripcion: ResumenSuscripcion;
 };
 
 type Props = {
     instituciones: Paginado<Fila>;
-    filtros: { buscar: string; estado: string };
+    filtros: { buscar: string; estado: string; suscripcion: string };
     totales: Record<string, number>;
+    totalesSuscripcion: Record<ResumenSuscripcion['estado'], number>;
     planes: PlanOpcion[];
 };
 
@@ -53,6 +57,7 @@ export default function Instituciones({
     instituciones,
     filtros,
     totales,
+    totalesSuscripcion,
     planes,
 }: Props) {
     const [alta, setAlta] = useState(false);
@@ -101,6 +106,15 @@ export default function Instituciones({
                             </span>
                         )}
                     </span>
+                ),
+            },
+            {
+                id: 'suscripcion',
+                header: 'Suscripción',
+                accessorFn: (i) => i.suscripcion.vigente_hasta ?? '',
+                meta: { etiqueta: 'Suscripción' },
+                cell: ({ row: { original: i } }) => (
+                    <EstadoSuscripcion suscripcion={i.suscripcion} />
                 ),
             },
             {
@@ -218,23 +232,56 @@ export default function Instituciones({
                                 },
                             ]}
                         />
+                        <FiltroSegmentado
+                            parametro="suscripcion"
+                            valor={filtros.suscripcion}
+                            opciones={[
+                                { valor: '', etiqueta: 'Cualquier pago' },
+                                {
+                                    valor: 'al_corriente',
+                                    etiqueta: 'Al corriente',
+                                    total: totalesSuscripcion.al_corriente,
+                                },
+                                {
+                                    valor: 'por_vencer',
+                                    etiqueta: 'Por vencer',
+                                    total: totalesSuscripcion.por_vencer,
+                                },
+                                {
+                                    valor: 'vencida',
+                                    etiqueta: 'Vencidas',
+                                    total: totalesSuscripcion.vencida,
+                                },
+                                {
+                                    valor: 'sin_pagos',
+                                    etiqueta: 'Sin pagos',
+                                    total: totalesSuscripcion.sin_pagos,
+                                },
+                            ]}
+                        />
                     </>
                 }
                 vacio={
                     <Vacio
                         icono={Building2}
                         titulo={
-                            filtros.buscar || filtros.estado
+                            filtros.buscar ||
+                            filtros.estado ||
+                            filtros.suscripcion
                                 ? 'Ninguna institución coincide'
                                 : 'Aún no hay instituciones'
                         }
                         descripcion={
-                            filtros.buscar || filtros.estado
+                            filtros.buscar ||
+                            filtros.estado ||
+                            filtros.suscripcion
                                 ? 'Prueba con otra búsqueda o estado.'
                                 : 'Da de alta el primer colegio con su director.'
                         }
                         accion={
-                            !filtros.buscar && !filtros.estado ? (
+                            !filtros.buscar &&
+                            !filtros.estado &&
+                            !filtros.suscripcion ? (
                                 <Button onClick={() => setAlta(true)}>
                                     <Plus aria-hidden="true" /> Dar de alta
                                     institución

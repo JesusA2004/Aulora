@@ -2,8 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\EstadoSuscripcion;
 use App\Enums\Modulo;
 use App\Models\CicloEscolar;
+use App\Models\Institucion;
 use App\Models\User;
 use App\Support\Tenancy\InstitucionActual;
 use Illuminate\Http\Request;
@@ -62,8 +64,34 @@ class HandleInertiaRequests extends Middleware
                 'modulos' => $institucion->modulosActivos(),
                 'ciclo_actual' => CicloEscolar::actual()?->only(['id', 'nombre']),
             ] : null,
+            'avisoSuscripcion' => fn (): ?array => $this->avisoSuscripcion($usuario, $institucion),
             'catalogoModulos' => fn (): array => Modulo::catalogo(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+        ];
+    }
+
+    /**
+     * Aviso discreto para quien administra la institución cuando su
+     * suscripción está por vencer o vencida. Nunca bloquea el servicio.
+     *
+     * @return array{estado: string, vigente_hasta: string, dias: int}|null
+     */
+    private function avisoSuscripcion(mixed $usuario, ?Institucion $institucion): ?array
+    {
+        if (! $usuario instanceof User || $institucion === null || $institucion->vigente_hasta === null) {
+            return null;
+        }
+
+        $estado = $institucion->estadoSuscripcion();
+
+        if (! in_array($estado, [EstadoSuscripcion::PorVencer, EstadoSuscripcion::Vencida], true) || ! $usuario->can('institucion.configurar')) {
+            return null;
+        }
+
+        return [
+            'estado' => $estado->value,
+            'vigente_hasta' => $institucion->vigente_hasta->toDateString(),
+            'dias' => EstadoSuscripcion::diasRestantes($institucion->vigente_hasta),
         ];
     }
 }

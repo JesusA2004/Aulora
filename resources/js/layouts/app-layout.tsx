@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { Drawer } from 'vaul';
 import { SimboloAulora } from '@/components/sistema/marca';
+import { AvisoSuscripcion } from '@/components/sistema/shell/aviso-suscripcion';
 import { BarraLateral } from '@/components/sistema/shell/barra-lateral';
 import { PaletaComandos } from '@/components/sistema/shell/paleta-comandos';
 import { useFlashToast } from '@/hooks/use-flash-toast';
@@ -121,6 +122,7 @@ export default function AppLayout({
                     transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                     className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
                 >
+                    <AvisoSuscripcion />
                     {children}
                 </motion.main>
             </div>

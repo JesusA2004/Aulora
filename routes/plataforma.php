@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\Plataforma\InstitucionController;
+use App\Http\Controllers\Plataforma\ModulosInstitucionController;
 use App\Http\Controllers\Plataforma\PlanController;
 use App\Http\Controllers\Plataforma\ResumenController;
 use App\Http\Controllers\Plataforma\SolicitudDemoController;
+use App\Http\Controllers\Plataforma\SuscripcionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -18,6 +20,10 @@ Route::middleware(['auth', 'plataforma'])->prefix('plataforma')->name('plataform
     Route::get('instituciones/{institucion}', [InstitucionController::class, 'show'])->whereNumber('institucion')->name('instituciones.show');
     Route::put('instituciones/{institucion}', [InstitucionController::class, 'update'])->whereNumber('institucion')->name('instituciones.update');
     Route::patch('instituciones/{institucion}/estado', [InstitucionController::class, 'estado'])->whereNumber('institucion')->name('instituciones.estado');
+    Route::patch('instituciones/{institucion}/modulos', [ModulosInstitucionController::class, 'update'])->whereNumber('institucion')->name('instituciones.modulos.update');
+    Route::delete('instituciones/{institucion}/modulos', [ModulosInstitucionController::class, 'destroy'])->whereNumber('institucion')->name('instituciones.modulos.destroy');
+    Route::post('instituciones/{institucion}/pagos', [SuscripcionController::class, 'store'])->whereNumber('institucion')->name('instituciones.pagos.store');
+    Route::patch('instituciones/{institucion}/pagos/{pago}/cancelar', [SuscripcionController::class, 'cancelar'])->whereNumber(['institucion', 'pago'])->name('instituciones.pagos.cancelar');
 
     Route::get('planes', [PlanController::class, 'index'])->name('planes.index');
     Route::post('planes', [PlanController::class, 'store'])->name('planes.store');

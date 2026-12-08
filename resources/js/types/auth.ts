@@ -35,3 +35,10 @@ export type ModuloCatalogo = {
     descripcion: string;
     disponible: boolean;
 };
+
+/** Aviso de suscripción por vencer o vencida (solo para quien administra la institución). */
+export type AvisoSuscripcion = {
+    estado: 'por_vencer' | 'vencida';
+    vigente_hasta: string;
+    dias: number;
+};

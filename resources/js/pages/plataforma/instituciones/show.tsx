@@ -15,6 +15,10 @@ import { CredencialesUnaVez } from '@/components/administracion/credenciales-una
 import { avisarError } from '@/components/administracion/errores';
 import { SeccionCuenta } from '@/components/cuenta/seccion';
 import { CamposInstitucion } from '@/components/plataforma/campos-institucion';
+import type { ResumenSuscripcion } from '@/components/plataforma/estado-suscripcion';
+import { ModulosInstitucion } from '@/components/plataforma/modulos-institucion';
+import { SuscripcionInstitucion } from '@/components/plataforma/suscripcion-institucion';
+import type { PagoSuscripcion } from '@/components/plataforma/suscripcion-institucion';
 import type {
     DatosInstitucion,
     PlanOpcion,
@@ -59,6 +63,7 @@ type Institucion = {
     creada_en: string;
     modulos: string[] | null;
     modulos_activos: string[];
+    plan: { id: number; nombre: string; modulos: string[] | null } | null;
 };
 
 type Props = {
@@ -82,6 +87,9 @@ type Props = {
     }[];
     planes: PlanOpcion[];
     catalogo: ModuloCatalogo[];
+    suscripcion: ResumenSuscripcion;
+    pagos: PagoSuscripcion[];
+    metodosPago: { valor: string; etiqueta: string }[];
 };
 
 type AccionEstado = 'activar' | 'suspender' | 'reactivar' | 'cancelar';
@@ -136,6 +144,9 @@ export default function DetalleInstitucion({
     historial,
     planes,
     catalogo,
+    suscripcion,
+    pagos,
+    metodosPago,
 }: Props) {
     const [accion, setAccion] = useState<AccionEstado | null>(null);
     const [motivo, setMotivo] = useState('');
@@ -149,8 +160,6 @@ export default function DetalleInstitucion({
             limite_alumnos: number | null;
             limite_usuarios: number | null;
             limite_planteles: number | null;
-            modulos_propios: boolean;
-            modulos: string[];
         }
     >({
         nombre: institucion.nombre,
@@ -165,8 +174,6 @@ export default function DetalleInstitucion({
         limite_alumnos: institucion.limite_alumnos,
         limite_usuarios: institucion.limite_usuarios,
         limite_planteles: institucion.limite_planteles,
-        modulos_propios: institucion.modulos !== null,
-        modulos: institucion.modulos ?? institucion.modulos_activos,
     });
     const plan = planes.find((p) => p.id === form.data.plan_id) ?? null;
     const errores = form.errors as Record<string, string | undefined>;
@@ -213,14 +220,6 @@ export default function DetalleInstitucion({
         reactivar: RotateCcw,
         cancelar: Ban,
     };
-
-    const alternarModulo = (clave: string) =>
-        form.setData(
-            'modulos',
-            form.data.modulos.includes(clave)
-                ? form.data.modulos.filter((m) => m !== clave)
-                : [...form.data.modulos, clave],
-        );
 
     return (
         <>
@@ -294,13 +293,29 @@ export default function DetalleInstitucion({
 
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
                 <div className="min-w-0 space-y-6">
+                    <SuscripcionInstitucion
+                        institucionId={institucion.id}
+                        suscripcion={suscripcion}
+                        pagos={pagos}
+                        metodos={metodosPago}
+                    />
+
+                    <ModulosInstitucion
+                        institucionId={institucion.id}
+                        catalogo={catalogo}
+                        activos={institucion.modulos_activos}
+                        personalizados={institucion.modulos !== null}
+                        delPlan={institucion.plan?.modulos ?? []}
+                        nombrePlan={institucion.plan?.nombre ?? null}
+                    />
+
                     <SeccionCuenta titulo="Datos del colegio">
                         <CamposInstitucion form={form} />
                     </SeccionCuenta>
 
                     <SeccionCuenta
-                        titulo="Plan, límites y módulos"
-                        descripcion="Los límites vacíos y los módulos sin personalizar se toman del plan."
+                        titulo="Plan y límites"
+                        descripcion="Los límites vacíos se toman del plan."
                     >
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Campo
@@ -377,73 +392,6 @@ export default function DetalleInstitucion({
                                     </Campo>
                                 );
                             })}
-                        </div>
-
-                        <div className="mt-6 border-t border-border pt-5">
-                            <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium">
-                                <input
-                                    type="checkbox"
-                                    className="size-4 accent-[var(--primary)]"
-                                    checked={form.data.modulos_propios}
-                                    onChange={(e) => {
-                                        form.setData((d) => ({
-                                            ...d,
-                                            modulos_propios: e.target.checked,
-                                            modulos: e.target.checked
-                                                ? d.modulos
-                                                : (plan?.modulos ?? []),
-                                        }));
-                                    }}
-                                />
-                                Personalizar módulos para esta institución
-                            </label>
-                            <ul className="mt-3 grid gap-1 sm:grid-cols-2">
-                                {catalogo.map((m) => {
-                                    const lista = form.data.modulos_propios
-                                        ? form.data.modulos
-                                        : (plan?.modulos ?? []);
-                                    const activo = lista.includes(m.clave);
-
-                                    return (
-                                        <li key={m.clave}>
-                                            <label
-                                                className={cn(
-                                                    'flex min-h-10 items-start gap-2.5 rounded-md px-2 py-2 text-sm',
-                                                    form.data.modulos_propios
-                                                        ? 'cursor-pointer hover:bg-accent'
-                                                        : 'opacity-75',
-                                                )}
-                                            >
-                                                <input
-                                                    type="checkbox"
-                                                    className="mt-0.5 size-4 accent-[var(--primary)]"
-                                                    checked={activo}
-                                                    disabled={
-                                                        !form.data
-                                                            .modulos_propios
-                                                    }
-                                                    onChange={() =>
-                                                        alternarModulo(m.clave)
-                                                    }
-                                                />
-                                                <span>
-                                                    {m.etiqueta}
-                                                    {!m.disponible && (
-                                                        <span className="ml-1.5 rounded bg-muted px-1.5 py-0.5 text-2xs text-muted-foreground">
-                                                            En preparación
-                                                        </span>
-                                                    )}
-                                                </span>
-                                            </label>
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                            {errores.modulos && (
-                                <p className="mt-1 text-xs font-medium text-danger">
-                                    {errores.modulos}
-                                </p>
-                            )}
                         </div>
                     </SeccionCuenta>
 

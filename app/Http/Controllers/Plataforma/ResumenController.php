@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Plataforma;
 
 use App\Enums\EstadoInstitucion;
+use App\Enums\EstadoSuscripcion;
 use App\Enums\EstatusAlumno;
 use App\Http\Controllers\Controller;
 use App\Models\Alumno;
 use App\Models\Institucion;
 use App\Models\SolicitudDemo;
 use App\Models\User;
+use App\Services\Plataforma\Suscripciones;
 use App\Support\Tenancy\InstitucionActual;
 use Carbon\CarbonImmutable;
 use Inertia\Inertia;
@@ -68,6 +70,20 @@ class ResumenController extends Controller
                 'recibida_en' => $s->created_at?->toIso8601String(),
             ]);
 
+        $cobro = fn (EstadoSuscripcion $estado) => Institucion::query()
+            ->with('plan:id,nombre')
+            ->where('estado', '!=', EstadoInstitucion::Cancelada)
+            ->conSuscripcion($estado)
+            ->orderBy('vigente_hasta')
+            ->limit(8)
+            ->get()
+            ->map(fn (Institucion $i): array => [
+                'id' => $i->id,
+                'nombre' => $i->nombre,
+                'plan' => $i->plan?->nombre,
+                ...Suscripciones::resumen($i),
+            ]);
+
         return Inertia::render('plataforma/inicio', [
             'estados' => collect(EstadoInstitucion::cases())->map(fn (EstadoInstitucion $e): array => [
                 'valor' => $e->value,
@@ -84,6 +100,10 @@ class ResumenController extends Controller
             'altasPorMes' => $porMes,
             'pruebasPorVencer' => $porVencer,
             'solicitudesNuevas' => $solicitudes,
+            'cobros' => [
+                'por_vencer' => $cobro(EstadoSuscripcion::PorVencer),
+                'vencidas' => $cobro(EstadoSuscripcion::Vencida),
+            ],
         ]);
     }
 }

@@ -3,16 +3,20 @@
 namespace App\Http\Controllers\Plataforma;
 
 use App\Enums\EstadoInstitucion;
+use App\Enums\EstadoSuscripcion;
+use App\Enums\MetodoPago;
 use App\Enums\Modulo;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Plataforma\GuardarInstitucionRequest;
 use App\Models\Actividad;
 use App\Models\Institucion;
+use App\Models\PagoSuscripcion;
 use App\Models\Plan;
 use App\Models\User;
 use App\Services\Administracion\AccesoUsuarios;
 use App\Services\Administracion\Bitacora;
 use App\Services\Plataforma\ProvisionarInstitucion;
+use App\Services\Plataforma\Suscripciones;
 use App\Services\Plataforma\UsoInstituciones;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -38,6 +42,8 @@ class InstitucionController extends Controller
     {
         $buscar = trim((string) $request->query('buscar', ''));
         $estado = (string) $request->query('estado', '');
+        $suscripcion = (string) $request->query('suscripcion', '');
+        $filtroSuscripcion = EstadoSuscripcion::tryFrom($suscripcion);
 
         $pagina = Institucion::query()
             ->with('plan:id,nombre')
@@ -47,6 +53,7 @@ class InstitucionController extends Controller
                 ->orWhere('slug', 'like', "%{$buscar}%")
                 ->orWhere('correo_contacto', 'like', "%{$buscar}%")))
             ->when(EstadoInstitucion::tryFrom($estado) !== null, fn (Builder $q) => $q->where('estado', $estado))
+            ->when($filtroSuscripcion !== null, fn (Builder $q) => $q->conSuscripcion($filtroSuscripcion))
             ->orderBy('nombre')
             ->paginate(25)
             ->withQueryString();
@@ -66,8 +73,12 @@ class InstitucionController extends Controller
                 'prueba_hasta' => $i->prueba_hasta?->toDateString(),
                 'creada_en' => $i->created_at?->toIso8601String(),
                 'uso' => $uso[$i->id],
+                'suscripcion' => Suscripciones::resumen($i),
             ]),
-            'filtros' => ['buscar' => $buscar, 'estado' => $estado],
+            'filtros' => ['buscar' => $buscar, 'estado' => $estado, 'suscripcion' => $filtroSuscripcion?->value ?? ''],
+            'totalesSuscripcion' => collect(EstadoSuscripcion::cases())
+                ->mapWithKeys(fn (EstadoSuscripcion $e): array => [$e->value => Institucion::query()->conSuscripcion($e)->count()])
+                ->all(),
             'totales' => [
                 'todas' => (int) $conteos->sum(),
                 ...collect(EstadoInstitucion::cases())->mapWithKeys(fn (EstadoInstitucion $e): array => [$e->value => (int) ($conteos[$e->value] ?? 0)])->all(),
@@ -168,6 +179,31 @@ class InstitucionController extends Controller
             'historial' => $historial,
             'planes' => $this->planes(),
             'catalogo' => Modulo::catalogo(),
+            'suscripcion' => Suscripciones::resumen($institucion),
+            'pagos' => PagoSuscripcion::query()
+                ->where('institucion_id', $institucion->id)
+                ->with(['registrador', 'cancelador'])
+                ->latest('fecha_pago')
+                ->latest('id')
+                ->limit(50)
+                ->get()
+                ->map(fn (PagoSuscripcion $p): array => [
+                    'id' => $p->id,
+                    'monto' => (float) $p->monto,
+                    'metodo' => $p->metodo->value,
+                    'metodo_etiqueta' => $p->metodo->etiqueta(),
+                    'fecha_pago' => $p->fecha_pago->toDateString(),
+                    'meses' => $p->meses,
+                    'periodo_inicio' => $p->periodo_inicio->toDateString(),
+                    'periodo_fin' => $p->periodo_fin->toDateString(),
+                    'referencia' => $p->referencia,
+                    'notas' => $p->notas,
+                    'registrado_por' => $p->registrador?->nombreCompleto(),
+                    'cancelado_en' => $p->cancelado_en?->toIso8601String(),
+                    'cancelado_por' => $p->cancelador?->nombreCompleto(),
+                    'motivo_cancelacion' => $p->motivo_cancelacion,
+                ]),
+            'metodosPago' => array_values(array_filter(MetodoPago::opciones(), fn (array $m): bool => in_array($m['valor'], ['efectivo', 'transferencia', 'tarjeta', 'deposito', 'cheque'], true))),
         ]);
     }
 
@@ -242,7 +278,12 @@ class InstitucionController extends Controller
      */
     private function atributos(array $datos): array
     {
+        $modulos = array_key_exists('modulos_propios', $datos)
+            ? ['modulos' => $datos['modulos_propios'] ? array_values($datos['modulos'] ?? []) : null]
+            : [];
+
         return [
+            ...$modulos,
             'nombre' => $datos['nombre'],
             'nombre_corto' => $datos['nombre_corto'],
             'razon_social' => $datos['razon_social'] ?? null,
@@ -254,7 +295,6 @@ class InstitucionController extends Controller
             'limite_alumnos' => $datos['limite_alumnos'] ?? null,
             'limite_usuarios' => $datos['limite_usuarios'] ?? null,
             'limite_planteles' => $datos['limite_planteles'] ?? null,
-            'modulos' => ($datos['modulos_propios'] ?? false) ? array_values($datos['modulos'] ?? []) : null,
         ];
     }
 

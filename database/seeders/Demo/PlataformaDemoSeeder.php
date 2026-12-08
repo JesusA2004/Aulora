@@ -8,11 +8,13 @@ use App\Models\Plan;
 use App\Models\SolicitudDemo;
 use App\Models\User;
 use App\Services\Plataforma\ProvisionarInstitucion;
+use App\Services\Plataforma\Suscripciones;
 use Illuminate\Database\Seeder;
 
 /**
  * Datos de la administración global: una institución suspendida, otra en
- * prueba por vencer y solicitudes de demostración en distintos estados.
+ * prueba por vencer, pagos de suscripción (Valle Alto al corriente, Bosque
+ * Norte por vencer) y solicitudes de demostración en distintos estados.
  * Se puede ejecutar más de una vez.
  */
 class PlataformaDemoSeeder extends Seeder
@@ -58,6 +60,8 @@ class PlataformaDemoSeeder extends Seeder
             ], ['name' => 'Rocío', 'apellidos' => 'Benítez Arriaga', 'email' => 'direccion@rioverde.test', 'password' => 'password']);
         }
 
+        $this->pagosDeSuscripcion($admin?->id);
+
         if (SolicitudDemo::query()->exists()) {
             return;
         }
@@ -86,5 +90,43 @@ class PlataformaDemoSeeder extends Seeder
             }
         }
 
+    }
+
+    /**
+     * Pagos manuales de suscripción: Valle Alto pagó el año en efectivo y
+     * está al corriente; a Bosque Norte se le vence el mes en unos días.
+     */
+    private function pagosDeSuscripcion(?int $admin): void
+    {
+        $suscripciones = app(Suscripciones::class);
+        $hoy = today()->toImmutable();
+
+        $valle = Institucion::query()->where('slug', 'valle-alto')->first();
+
+        if ($valle !== null && ! $valle->pagosSuscripcion()->exists()) {
+            $suscripciones->registrarPago($valle, [
+                'monto' => 3200, 'metodo' => 'transferencia', 'meses' => 1,
+                'fecha_pago' => $hoy->subMonthsNoOverflow(3)->toDateString(), 'referencia' => 'SPEI 4471029',
+            ], $admin);
+            $erroneo = $suscripciones->registrarPago($valle->refresh(), [
+                'monto' => 3200, 'metodo' => 'efectivo', 'meses' => 1,
+                'fecha_pago' => $hoy->subMonthsNoOverflow(3)->toDateString(),
+            ], $admin);
+            $suscripciones->cancelarPago($erroneo, 'Capturado dos veces.', $admin);
+            $suscripciones->registrarPago($valle->refresh(), [
+                'monto' => 34560, 'metodo' => 'efectivo', 'meses' => 12,
+                'fecha_pago' => $hoy->subMonthsNoOverflow(2)->addDays(2)->toDateString(), 'referencia' => 'Recibo 0153',
+                'notas' => 'Pago anual con 10 % de descuento.',
+            ], $admin);
+        }
+
+        $bosque = Institucion::query()->where('slug', 'bosque-norte')->first();
+
+        if ($bosque !== null && ! $bosque->pagosSuscripcion()->exists()) {
+            $suscripciones->registrarPago($bosque, [
+                'monto' => 2400, 'metodo' => 'efectivo', 'meses' => 1,
+                'fecha_pago' => $hoy->subMonthsNoOverflow(1)->addDays(5)->toDateString(),
+            ], $admin);
+        }
     }
 }

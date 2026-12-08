@@ -1,4 +1,9 @@
-import type { Auth, InstitucionCompartida, ModuloCatalogo } from '@/types/auth';
+import type {
+    Auth,
+    AvisoSuscripcion,
+    InstitucionCompartida,
+    ModuloCatalogo,
+} from '@/types/auth';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -12,6 +17,7 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             institucion: InstitucionCompartida | null;
+            avisoSuscripcion: AvisoSuscripcion | null;
             catalogoModulos: ModuloCatalogo[];
             sidebarOpen: boolean;
             [key: string]: unknown;

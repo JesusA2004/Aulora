@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ArrowUpRight, CalendarClock, Inbox } from 'lucide-react';
+import { ArrowUpRight, CalendarClock, HandCoins, Inbox } from 'lucide-react';
 import {
     Bar,
     BarChart,
@@ -9,6 +9,8 @@ import {
     XAxis,
     YAxis,
 } from 'recharts';
+import { textoDias } from '@/components/plataforma/estado-suscripcion';
+import type { ResumenSuscripcion } from '@/components/plataforma/estado-suscripcion';
 import { EncabezadoPagina } from '@/components/sistema/encabezado-pagina';
 import { Indicador } from '@/components/sistema/cifra';
 import { Vacio } from '@/components/sistema/vacio';
@@ -39,6 +41,16 @@ type Props = {
         numero_alumnos: string | null;
         recibida_en: string;
     }[];
+    cobros: {
+        por_vencer: Cobro[];
+        vencidas: Cobro[];
+    };
+};
+
+type Cobro = ResumenSuscripcion & {
+    id: number;
+    nombre: string;
+    plan: string | null;
 };
 
 const TONO_ESTADO: Record<string, string> = {
@@ -54,6 +66,7 @@ export default function PlataformaInicio({
     altasPorMes,
     pruebasPorVencer,
     solicitudesNuevas,
+    cobros,
 }: Props) {
     const total = Math.max(indicadores.instituciones, 1);
     const altasAnio = altasPorMes.reduce((s, m) => s + m.altas, 0);
@@ -248,6 +261,8 @@ export default function PlataformaInicio({
                 </section>
 
                 <div className="space-y-6">
+                    <CobrosSuscripcion cobros={cobros} />
+
                     <section
                         className="rounded-xl border border-border bg-surface shadow-xs"
                         aria-labelledby="pruebas-titulo"
@@ -370,5 +385,102 @@ export default function PlataformaInicio({
                 </div>
             </div>
         </>
+    );
+}
+
+/** Suscripciones vencidas y por vencer, con acceso directo a la ficha. */
+function CobrosSuscripcion({ cobros }: { cobros: Props['cobros'] }) {
+    const grupos = [
+        {
+            clave: 'vencida',
+            titulo: 'Vencidas',
+            lista: cobros.vencidas,
+            tono: 'text-danger',
+            punto: 'bg-danger',
+        },
+        {
+            clave: 'por_vencer',
+            titulo: 'Por vencer',
+            lista: cobros.por_vencer,
+            tono: 'text-warning',
+            punto: 'bg-warning',
+        },
+    ].filter((g) => g.lista.length > 0);
+
+    return (
+        <section
+            className="rounded-xl border border-border bg-surface shadow-xs"
+            aria-labelledby="cobros-titulo"
+        >
+            <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
+                <h2
+                    id="cobros-titulo"
+                    className="flex items-center gap-2 font-display text-[15px] font-bold"
+                >
+                    <HandCoins
+                        className="size-4 text-brass"
+                        aria-hidden="true"
+                    />
+                    Cobros de suscripción
+                </h2>
+                <Link
+                    href={`/plataforma/instituciones?suscripcion=${cobros.vencidas.length > 0 ? 'vencida' : 'por_vencer'}`}
+                    className="inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline"
+                >
+                    Ver todas{' '}
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
+            </div>
+            {grupos.length === 0 ? (
+                <Vacio
+                    compacto
+                    titulo="Todo al corriente"
+                    descripcion="Ninguna suscripción vence en los próximos 7 días."
+                />
+            ) : (
+                grupos.map((g) => (
+                    <div key={g.clave}>
+                        <h3 className="flex items-center gap-2 px-5 pt-3 pb-1 text-xs font-semibold text-muted-foreground">
+                            <span
+                                className={cn('size-1.5 rounded-full', g.punto)}
+                                aria-hidden="true"
+                            />
+                            {g.titulo}{' '}
+                            <span className="cifras font-normal">
+                                {g.lista.length}
+                            </span>
+                        </h3>
+                        <ul className="divide-y divide-border">
+                            {g.lista.map((c) => (
+                                <li key={c.id}>
+                                    <Link
+                                        href={`/plataforma/instituciones/${c.id}`}
+                                        className="flex items-center gap-3 px-5 py-2.5 hover:bg-accent/60"
+                                    >
+                                        <span className="min-w-0 flex-1">
+                                            <span className="block truncate text-sm font-medium">
+                                                {c.nombre}
+                                            </span>
+                                            <span className="block text-xs text-muted-foreground">
+                                                {c.plan ?? 'Sin plan'} · hasta{' '}
+                                                {formatoFecha(c.vigente_hasta)}
+                                            </span>
+                                        </span>
+                                        <span
+                                            className={cn(
+                                                'cifras text-xs font-semibold whitespace-nowrap',
+                                                g.tono,
+                                            )}
+                                        >
+                                            {textoDias(c.dias)}
+                                        </span>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ))
+            )}
+        </section>
     );
 }

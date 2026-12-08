@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use App\Enums\EstadoInstitucion;
+use App\Enums\EstadoSuscripcion;
 use App\Enums\Modulo;
 use Database\Factories\InstitucionFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $dominio
  * @property EstadoInstitucion $estado
  * @property Carbon|null $prueba_hasta
+ * @property Carbon|null $vigente_hasta Último día cubierto por pagos de suscripción (solo plataforma).
  * @property string $color_primario
  * @property string $color_acento
  * @property string|null $logo_path
@@ -39,6 +43,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Plan|null $plan
+ * @property-read Collection<int, PagoSuscripcion> $pagosSuscripcion
  */
 class Institucion extends Model
 {
@@ -58,6 +63,7 @@ class Institucion extends Model
         return [
             'estado' => EstadoInstitucion::class,
             'prueba_hasta' => 'date',
+            'vigente_hasta' => 'date',
             'modulos' => 'array',
             'suspendida_en' => 'datetime',
         ];
@@ -77,6 +83,37 @@ class Institucion extends Model
     public function usuarios(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    /**
+     * @return HasMany<PagoSuscripcion, $this>
+     */
+    public function pagosSuscripcion(): HasMany
+    {
+        return $this->hasMany(PagoSuscripcion::class);
+    }
+
+    public function estadoSuscripcion(): EstadoSuscripcion
+    {
+        return EstadoSuscripcion::para($this->vigente_hasta);
+    }
+
+    /**
+     * Filtra por estado de la suscripción (al corriente, por vencer, vencida, sin pagos).
+     *
+     * @param  Builder<Institucion>  $query
+     */
+    public function scopeConSuscripcion(Builder $query, EstadoSuscripcion $estado): void
+    {
+        $hoy = today()->toDateString();
+        $limite = today()->addDays(EstadoSuscripcion::DIAS_AVISO)->toDateString();
+
+        match ($estado) {
+            EstadoSuscripcion::SinPagos => $query->whereNull('vigente_hasta'),
+            EstadoSuscripcion::Vencida => $query->whereDate('vigente_hasta', '<', $hoy),
+            EstadoSuscripcion::PorVencer => $query->whereDate('vigente_hasta', '>=', $hoy)->whereDate('vigente_hasta', '<=', $limite),
+            EstadoSuscripcion::AlCorriente => $query->whereDate('vigente_hasta', '>', $limite),
+        };
     }
 
     public function puedeOperar(): bool
