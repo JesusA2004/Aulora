@@ -5,12 +5,14 @@ import {
     MoreHorizontal,
     Plus,
     Printer,
+    QrCode,
     Receipt,
     Sparkles,
     TimerReset,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { FichasDialogo } from '@/components/caja/fichas-dialogo';
 import { imprimirFichas } from '@/components/finanzas/fichas';
 import { cambiarFiltros } from '@/components/finanzas/filtros';
 import {
@@ -78,6 +80,7 @@ export default function Cargos({
     const { puede } = usePermisos();
     const gestiona = puede('finanzas.cargos');
     const [generando, setGenerando] = useState(false);
+    const [fichas, setFichas] = useState(false);
     const [creando, setCreando] = useState(false);
     const [porCancelar, setPorCancelar] = useState<CargoFila | null>(null);
     const [confirmarRecargos, setConfirmarRecargos] = useState(false);
@@ -308,27 +311,40 @@ export default function Cargos({
                 ]}
                 descripcion="Colegiaturas y demás adeudos de los alumnos, con descuentos por beca y recargos por vencimiento."
                 acciones={
-                    gestiona && (
-                        <>
-                            <Button variant="outline" onClick={abrirRecargos}>
-                                <TimerReset aria-hidden="true" />
-                                Aplicar recargos
-                            </Button>
-                            <Button
-                                variant="outline"
-                                onClick={() => setCreando(true)}
-                            >
-                                <Plus aria-hidden="true" />
-                                Nuevo cargo
-                            </Button>
-                            <Button onClick={() => setGenerando(true)}>
-                                <Sparkles aria-hidden="true" />
-                                Generar colegiaturas
-                            </Button>
-                        </>
-                    )
+                    <>
+                        {gestiona && (
+                            <>
+                                <Button
+                                    variant="outline"
+                                    onClick={abrirRecargos}
+                                >
+                                    <TimerReset aria-hidden="true" />
+                                    Aplicar recargos
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    onClick={() => setCreando(true)}
+                                >
+                                    <Plus aria-hidden="true" />
+                                    Nuevo cargo
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    onClick={() => setGenerando(true)}
+                                >
+                                    <Sparkles aria-hidden="true" />
+                                    Generar colegiaturas
+                                </Button>
+                            </>
+                        )}
+                        <Button size="lg" onClick={() => setFichas(true)}>
+                            <QrCode aria-hidden="true" />
+                            Fichas del próximo mes
+                        </Button>
+                    </>
                 }
             />
+            <FichasDialogo abierto={fichas} alCambiar={setFichas} />
 
             <div className="scroll-fino mb-3 overflow-x-auto pb-1">
                 <FiltroSegmentado
@@ -349,7 +365,7 @@ export default function Cargos({
                     <button
                         type="button"
                         className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium hover:bg-primary-foreground/10"
-                        onClick={async () => {
+                        onClick={() => {
                             const conSaldo = filas
                                 .filter(
                                     (f) =>
@@ -366,11 +382,11 @@ export default function Cargos({
                                 return;
                             }
 
-                            if (await imprimirFichas(conSaldo)) {
+                            if (imprimirFichas(conSaldo)) {
                                 limpiar();
                             } else {
                                 toast.error(
-                                    'No se pudieron generar las fichas. Intenta de nuevo.',
+                                    'Permite las ventanas emergentes para imprimir las fichas.',
                                 );
                             }
                         }}

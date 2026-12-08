@@ -142,6 +142,9 @@ export const urlsCaja = {
     cancelarVenta: (id: number) => `/caja/ventas/${id}/cancelar`,
     ficha: (cargo: number) => `/caja/fichas/${cargo}`,
     fichas: '/caja/fichas',
+    fichasResumen: (consulta: string) => `/caja/fichas/resumen?${consulta}`,
+    fichasImprimir: (consulta: string) => `/caja/fichas/imprimir?${consulta}`,
+    fichasColegiaturas: '/caja/fichas/colegiaturas',
     ingresos: '/caja/ingresos',
 };
 

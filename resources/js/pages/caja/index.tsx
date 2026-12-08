@@ -38,7 +38,6 @@ import { ComprobanteDialogo } from '@/components/caja/comprobante-dialogo';
 import { CortePanel } from '@/components/caja/corte-dialogo';
 import { avisoLectura, Escaner } from '@/components/caja/escaner';
 import { FichasDialogo } from '@/components/caja/fichas-dialogo';
-import type { GrupoFicha } from '@/components/caja/fichas-dialogo';
 import {
     guardarTicket,
     leerTicket,
@@ -71,8 +70,6 @@ type Props = {
         vendida_en: string;
     }[];
     metodos: { valor: string; etiqueta: string }[];
-    grupos: GrupoFicha[];
-    periodoActual: string;
 };
 
 const formatoPesos = {
@@ -81,14 +78,9 @@ const formatoPesos = {
     minimumFractionDigits: 2,
 } as const;
 
-export default function Caja({
-    turno,
-    productos,
-    grupos,
-    periodoActual,
-}: Props) {
+export default function Caja({ turno, productos }: Props) {
     const [fichas, setFichas] = useState(false);
-    const { puede } = usePermisos();
+    const { puede, tieneModulo } = usePermisos();
 
     return (
         <>
@@ -101,14 +93,16 @@ export default function Caja({
                 }
                 acciones={
                     <>
-                        <button
-                            type="button"
-                            onClick={() => setFichas(true)}
-                            className="inline-flex h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-sm font-medium hover:bg-accent"
-                        >
-                            <QrCode className="size-4" aria-hidden="true" />{' '}
-                            Fichas de pago
-                        </button>
+                        {tieneModulo('finanzas') && (
+                            <button
+                                type="button"
+                                onClick={() => setFichas(true)}
+                                className="inline-flex h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-sm font-medium hover:bg-accent"
+                            >
+                                <QrCode className="size-4" aria-hidden="true" />{' '}
+                                Fichas del mes
+                            </button>
+                        )}
                         <Link
                             href={urlsCaja.ventas}
                             className="inline-flex h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-sm font-medium hover:bg-accent"
@@ -145,12 +139,7 @@ export default function Caja({
                 <AbrirTurno />
             )}
 
-            <FichasDialogo
-                abierto={fichas}
-                alCambiar={setFichas}
-                grupos={grupos}
-                periodo={periodoActual}
-            />
+            <FichasDialogo abierto={fichas} alCambiar={setFichas} />
         </>
     );
 }

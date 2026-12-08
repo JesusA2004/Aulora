@@ -290,7 +290,7 @@ export default function EstadoCuenta({
                             <button
                                 type="button"
                                 className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium hover:bg-primary-foreground/10"
-                                onClick={async () => {
+                                onClick={() => {
                                     const ids = filas
                                         .filter(
                                             (f) =>
@@ -303,11 +303,11 @@ export default function EstadoCuenta({
                                         toast.info(
                                             'Los cargos elegidos no tienen saldo pendiente',
                                         );
-                                    } else if (await imprimirFichas(ids)) {
+                                    } else if (imprimirFichas(ids)) {
                                         limpiar();
                                     } else {
                                         toast.error(
-                                            'No se pudieron generar las fichas. Intenta de nuevo.',
+                                            'Permite las ventanas emergentes para imprimir las fichas.',
                                         );
                                     }
                                 }}

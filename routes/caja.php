@@ -54,11 +54,20 @@ Route::middleware(['auth', 'institucion:punto_venta'])->prefix('caja')->name('ca
 
     Route::post('ventas/{venta}/cancelar', [VentaController::class, 'cancelar'])->middleware('permiso:caja.cancelar')->name('ventas.cancelar');
 
-    // Fichas de pago de colegiatura (QR): quien cobra o quien consulta finanzas.
+    Route::get('ingresos', IngresosController::class)->middleware('permiso:caja.supervisar|finanzas.ver')->name('ingresos');
+});
+
+/*
+| Fichas de pago de colegiatura (QR). Son datos de finanzas: basta el módulo
+| «finanzas» y que el usuario cobre en caja o consulte finanzas.
+*/
+Route::middleware(['auth', 'institucion:finanzas'])->prefix('caja/fichas')->name('caja.fichas.')->group(function () {
     Route::middleware('permiso:caja.operar|finanzas.ver')->group(function () {
-        Route::get('fichas/{cargo}', [FichaPagoController::class, 'show'])->name('fichas.show');
-        Route::post('fichas', [FichaPagoController::class, 'store'])->name('fichas.store');
+        Route::get('resumen', [FichaPagoController::class, 'resumen'])->middleware('throttle:120,1')->name('resumen');
+        Route::get('imprimir', [FichaPagoController::class, 'imprimir'])->middleware('throttle:60,1')->name('imprimir');
+        Route::get('{cargo}', [FichaPagoController::class, 'show'])->whereNumber('cargo')->name('show');
+        Route::post('/', [FichaPagoController::class, 'store'])->name('store');
     });
 
-    Route::get('ingresos', IngresosController::class)->middleware('permiso:caja.supervisar|finanzas.ver')->name('ingresos');
+    Route::post('colegiaturas', [FichaPagoController::class, 'colegiaturas'])->middleware(['permiso:finanzas.cargos', 'throttle:20,1'])->name('colegiaturas');
 });
