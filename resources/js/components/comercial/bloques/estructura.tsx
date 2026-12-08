@@ -1,5 +1,11 @@
 import { Link, usePage } from '@inertiajs/react';
-import { AnimatePresence, motion } from 'motion/react';
+import {
+    AnimatePresence,
+    motion,
+    useReducedMotion,
+    useScroll,
+    useSpring,
+} from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { BotonInstalarApp } from '@/components/boton-instalar-app';
@@ -94,6 +100,14 @@ export function BloqueNavegacion({
 }: PropsBloque<ContenidoNavegacion>) {
     const [abierto, setAbierto] = useState(false);
     const [conBorde, setConBorde] = useState(false);
+    const [sobre, setSobre] = useState<number | null>(null);
+    const reducido = useReducedMotion();
+    const { scrollYProgress } = useScroll();
+    const avance = useSpring(scrollYProgress, {
+        stiffness: 200,
+        damping: 30,
+        mass: 0.3,
+    });
 
     useEffect(() => {
         const alDesplazar = () => setConBorde(window.scrollY > 8);
@@ -133,11 +147,11 @@ export function BloqueNavegacion({
     return (
         <header
             className={cn(
-                'z-40 bg-papel/95 text-tinta transition-[border-color,box-shadow] duration-200',
+                'z-40 text-tinta transition-[border-color,background-color,backdrop-filter] duration-300',
                 enEditor ? 'relative' : 'sticky top-0',
                 conBorde
-                    ? 'border-b border-tinta/8 shadow-[0_1px_0_rgb(23_37_31/0.03)]'
-                    : 'border-b border-transparent',
+                    ? 'border-b border-tinta/8 bg-papel/75 backdrop-blur-xl backdrop-saturate-150'
+                    : 'border-b border-transparent bg-papel',
             )}
         >
             <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-6 px-5 sm:px-8">
@@ -154,13 +168,36 @@ export function BloqueNavegacion({
                 )}
 
                 <nav aria-label="Principal" className="hidden flex-1 lg:block">
-                    <ul className="flex items-center gap-1">
-                        {enlaces.map((e) => (
-                            <li key={`${e.texto}${e.href}`}>
+                    <ul
+                        className="flex items-center gap-0.5"
+                        onMouseLeave={() => setSobre(null)}
+                    >
+                        {enlaces.map((e, i) => (
+                            <li
+                                key={`${e.texto}${e.href}`}
+                                className="relative"
+                                onMouseEnter={() => setSobre(i)}
+                            >
+                                {sobre === i && (
+                                    <motion.span
+                                        layoutId="nav-sobre"
+                                        aria-hidden="true"
+                                        className="absolute inset-0 rounded-full bg-tinta/[0.06]"
+                                        transition={
+                                            reducido
+                                                ? { duration: 0 }
+                                                : {
+                                                      type: 'spring',
+                                                      stiffness: 420,
+                                                      damping: 34,
+                                                  }
+                                        }
+                                    />
+                                )}
                                 <EnlaceMenu
                                     enlace={e}
                                     enEditor={enEditor}
-                                    className="rounded-md px-3 py-2 text-sm font-medium text-tinta/75 transition-colors hover:text-bosque-800 focus-visible:outline-2 focus-visible:outline-laton-400"
+                                    className="relative block rounded-full px-3.5 py-2 text-sm font-medium text-tinta/70 transition-colors hover:text-tinta focus-visible:outline-2 focus-visible:outline-laton-400"
                                 />
                             </li>
                         ))}
@@ -198,6 +235,17 @@ export function BloqueNavegacion({
                     </button>
                 </div>
             </div>
+
+            {!enEditor && (
+                <motion.div
+                    aria-hidden="true"
+                    style={{ scaleX: avance }}
+                    className={cn(
+                        'absolute inset-x-0 -bottom-px h-0.5 origin-left bg-laton-400 transition-opacity duration-300',
+                        conBorde ? 'opacity-100' : 'opacity-0',
+                    )}
+                />
+            )}
 
             <AnimatePresence>
                 {abierto && (
@@ -353,7 +401,7 @@ export function BloquePie({ contenido, enEditor }: PropsBloque<ContenidoPie>) {
                                             <EnlaceMenu
                                                 enlace={e}
                                                 enEditor={enEditor}
-                                                className="inline-flex min-h-9 items-center text-sm text-[#c9ccd1]/80 transition-colors hover:text-papel focus-visible:outline-2 focus-visible:outline-laton-400"
+                                                className="inline-flex min-h-9 items-center bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-[position:0_75%] bg-no-repeat text-sm text-[#c9ccd1]/80 transition-[color,background-size] duration-300 hover:bg-[length:100%_1px] hover:text-papel focus-visible:outline-2 focus-visible:outline-laton-400"
                                             />
                                         </li>
                                     ))}

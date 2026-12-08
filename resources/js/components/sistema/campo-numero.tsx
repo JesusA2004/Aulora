@@ -62,6 +62,13 @@ function Numerico({
                     </Button>
                 )}
                 <Input
+                    // Fijo para que servidor y navegador coincidan (react-aria lo deduce del dispositivo).
+                    inputMode={
+                        (formato.maximumFractionDigits ?? 2) > 0 ||
+                        formato.style === 'currency'
+                            ? 'decimal'
+                            : 'numeric'
+                    }
                     placeholder={marcador}
                     className={cn(
                         claseControl,

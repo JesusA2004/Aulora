@@ -272,6 +272,44 @@
     }
 }
 
+/*
+ * Entradas del sistema interno: discretas y baratas (solo opacity/transform).
+ * Escalonado con la variable --i (índice); se limita a 12 pasos para que
+ * listas largas no tarden en aparecer. Sin movimiento con reduced-motion.
+ */
+@keyframes entrada-suave {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes crecer-x {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .entrada-escalonada {
+        animation: entrada-suave 240ms var(--ease-salida) both;
+        animation-delay: calc(min(var(--i, 0), 12) * 28ms);
+    }
+
+    .crecer-x {
+        transform-origin: left center;
+        animation: crecer-x 520ms var(--ease-salida) both;
+        animation-delay: calc(120ms + min(var(--i, 0), 12) * 40ms);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

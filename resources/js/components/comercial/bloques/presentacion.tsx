@@ -1,9 +1,18 @@
+import type { ReactNode } from 'react';
 import type {
     CampoEsquema,
     EnlaceBloque,
     ImagenBloque,
     PropsBloque,
 } from '@/components/comercial/bloques/tipos';
+import {
+    motion,
+    useReducedMotion,
+    useScroll,
+    useSpring,
+    useTransform,
+} from 'motion/react';
+import { Fragment, useRef } from 'react';
 import { DemoProducto } from '@/components/comercial/demo/demo-producto';
 import {
     Accion,
@@ -116,12 +125,100 @@ export const heroEsquema: CampoEsquema[] = [
     campoId,
 ];
 
+/** Título que entra palabra por palabra, cada una saliendo de su propia línea. */
+function TituloPorPalabras({
+    texto,
+    className,
+    animar,
+}: {
+    texto: string;
+    className?: string;
+    animar: boolean;
+}) {
+    const palabras = texto.split(/\s+/).filter(Boolean);
+
+    return (
+        <h1 className={className}>
+            <span className="sr-only">{texto}</span>
+            <span aria-hidden="true">
+                {palabras.map((p, i) => (
+                    <Fragment key={`${p}${i}`}>
+                        <span className="-mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-top">
+                            <motion.span
+                                className="inline-block"
+                                initial={animar ? { y: '105%' } : false}
+                                animate={{ y: 0 }}
+                                transition={{
+                                    duration: 0.8,
+                                    delay: 0.06 + i * 0.055,
+                                    ease: [0.22, 1, 0.36, 1],
+                                }}
+                            >
+                                {p}
+                            </motion.span>
+                        </span>{' '}
+                    </Fragment>
+                ))}
+            </span>
+        </h1>
+    );
+}
+
+/** Bandeja de la demostración: se inclina y se asienta al entrar en pantalla. */
+function BandejaDemo({
+    children,
+    className,
+    animar,
+}: {
+    children: ReactNode;
+    className?: string;
+    animar: boolean;
+}) {
+    const ref = useRef<HTMLDivElement>(null);
+    const { scrollYProgress } = useScroll({
+        target: ref,
+        offset: ['start end', 'start 0.3'],
+    });
+    const progreso = useSpring(scrollYProgress, {
+        stiffness: 120,
+        damping: 26,
+        mass: 0.4,
+    });
+    const rotateX = useTransform(progreso, [0, 1], [14, 0]);
+    const scale = useTransform(progreso, [0, 1], [0.94, 1]);
+
+    return (
+        <div className="[perspective:1600px]">
+            <motion.div
+                ref={ref}
+                initial={animar ? { opacity: 0, y: 40 } : false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                    duration: 0.9,
+                    delay: 0.35,
+                    ease: [0.22, 1, 0.36, 1],
+                }}
+                style={
+                    animar
+                        ? { rotateX, scale, transformOrigin: '50% 0%' }
+                        : undefined
+                }
+                className={className}
+            >
+                {children}
+            </motion.div>
+        </div>
+    );
+}
+
 export function BloqueHero({
     contenido,
     animacion,
     enEditor,
 }: PropsBloque<ContenidoHero>) {
     const oscuro = esOscuro(contenido.fondo);
+    const reducido = useReducedMotion();
+    const animar = animacion !== 'ninguna' && !reducido && !enEditor;
 
     return (
         <Seccion
@@ -133,12 +230,11 @@ export function BloqueHero({
         >
             <div className="mx-auto max-w-[1200px] px-5 pt-12 sm:px-8 sm:pt-20 lg:pt-24">
                 <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
-                    <h1
-                        data-animar
+                    <TituloPorPalabras
+                        texto={contenido.titulo}
+                        animar={animar}
                         className="font-display text-[2.7rem] leading-[0.98] font-bold tracking-[-0.045em] text-balance sm:text-[4rem] lg:col-span-7 lg:text-[4.9rem]"
-                    >
-                        {contenido.titulo}
-                    </h1>
+                    />
                     <div className="lg:col-span-5 lg:pb-2">
                         <p
                             data-animar
@@ -169,8 +265,8 @@ export function BloqueHero({
                     </div>
                 </div>
 
-                <div
-                    data-animar
+                <BandejaDemo
+                    animar={animar}
                     className={cn(
                         'relative mt-12 rounded-[28px] p-2.5 sm:mt-16 sm:p-5 lg:p-8',
                         oscuro ? 'bg-white/6' : 'bg-salvia-200',
@@ -204,7 +300,7 @@ export function BloqueHero({
                             <DemoProducto />
                         )}
                     </div>
-                </div>
+                </BandejaDemo>
             </div>
             <div aria-hidden="true" className="h-16 sm:h-24" />
         </Seccion>

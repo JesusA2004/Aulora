@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
+import { ArrowRight } from 'lucide-react';
 import { useRef } from 'react';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, PointerEvent, ReactNode } from 'react';
 import { useAnimacionBloque } from '@/components/comercial/animaciones';
 import type {
     CampoEsquema,
@@ -129,10 +130,10 @@ type VarianteAccion = 'primaria' | 'secundaria' | 'laton' | 'clara' | 'texto';
 
 const clasesAccion: Record<VarianteAccion, string> = {
     primaria:
-        'bg-tinta text-papel shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_1px_2px_rgb(20_22_24/0.25)] hover:bg-bosque-700 active:translate-y-px',
+        'bg-tinta text-papel shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_1px_2px_rgb(20_22_24/0.25)] hover:bg-bosque-700 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_10px_24px_-10px_rgb(20_22_24/0.55)]',
     secundaria:
-        'bg-white text-tinta shadow-[0_0_0_1px_rgb(30_32_35/0.12),0_1px_2px_rgb(30_32_35/0.06)] hover:shadow-[0_0_0_1px_rgb(30_32_35/0.3),0_1px_2px_rgb(30_32_35/0.06)] active:translate-y-px',
-    laton: 'bg-laton-400 text-tinta hover:bg-laton-300 active:translate-y-px',
+        'bg-white text-tinta shadow-[0_0_0_1px_rgb(30_32_35/0.12),0_1px_2px_rgb(30_32_35/0.06)] hover:shadow-[0_0_0_1px_rgb(30_32_35/0.25),0_10px_24px_-14px_rgb(30_32_35/0.35)]',
+    laton: 'bg-laton-400 text-tinta hover:bg-laton-300 hover:shadow-[0_10px_24px_-10px_rgb(242_194_48/0.6)]',
     clara: 'text-papel shadow-[0_0_0_1px_rgb(245_245_243/0.25)] hover:bg-white/8 hover:shadow-[0_0_0_1px_rgb(245_245_243/0.5)]',
     texto: 'px-0! text-current underline decoration-current/30 underline-offset-4 hover:decoration-current',
 };
@@ -159,8 +160,21 @@ export function Accion({
         return null;
     }
 
+    const conFlecha = variante !== 'texto';
+    const contenidoAccion = (
+        <>
+            <span>{enlace.texto}</span>
+            {conFlecha && (
+                <ArrowRight
+                    aria-hidden="true"
+                    strokeWidth={2.25}
+                    className="-ml-2 size-4 w-0 opacity-0 transition-[width,margin,opacity,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/accion:ml-0 group-hover/accion:w-4 group-hover/accion:opacity-100 motion-reduce:hidden"
+                />
+            )}
+        </>
+    );
     const clases = cn(
-        'inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-[background-color,box-shadow,translate] duration-200',
+        'group/accion inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-[background-color,box-shadow,translate,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] motion-reduce:hover:translate-y-0',
         'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-laton-400',
         tamano === 'grande' ? 'h-12 px-7 text-[15px]' : 'h-10 px-5 text-sm',
         clasesAccion[variante],
@@ -168,7 +182,7 @@ export function Accion({
     );
 
     if (enEditor) {
-        return <span className={clases}>{enlace.texto}</span>;
+        return <span className={clases}>{contenidoAccion}</span>;
     }
 
     const href = enlace.href || '#';
@@ -181,7 +195,7 @@ export function Accion({
                 className={clases}
                 {...(resto as Record<string, unknown>)}
             >
-                {enlace.texto}
+                {contenidoAccion}
             </Link>
         );
     }
@@ -197,7 +211,7 @@ export function Accion({
                 : {})}
             {...resto}
         >
-            {enlace.texto}
+            {contenidoAccion}
         </a>
     );
 }
@@ -251,11 +265,11 @@ export function ListaPuntos({
     return (
         <ul className={cn('space-y-2.5', className)}>
             {puntos.map((p, i) => (
-                <li key={i} data-animar className="flex gap-3">
+                <li key={i} data-animar className="group/punto flex gap-3">
                     <span
                         aria-hidden="true"
                         className={cn(
-                            'mt-[0.7em] h-[2px] w-3 shrink-0 rounded-full',
+                            'mt-[0.7em] h-[2px] w-3 shrink-0 rounded-full transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/punto:w-5',
                             oscuro ? 'bg-laton-300' : 'bg-laton-400',
                         )}
                     />
@@ -285,3 +299,16 @@ export function textos(valor: unknown): string[] {
         )
         .filter(Boolean);
 }
+
+/**
+ * Brillo que sigue al cursor dentro de una tarjeta. Se usa con la clase
+ * `claseFoco` en el contenedor (que debe ser `relative`).
+ */
+export function moverFoco(e: PointerEvent<HTMLElement>): void {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--foco-x', `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty('--foco-y', `${e.clientY - r.top}px`);
+}
+
+export const claseFoco =
+    'relative isolate before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:transition-opacity before:duration-500 hover:before:opacity-100 before:bg-[radial-gradient(420px_circle_at_var(--foco-x,50%)_var(--foco-y,50%),rgb(242_194_48/0.16),transparent_60%)]';

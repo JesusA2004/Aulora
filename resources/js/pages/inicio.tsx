@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowUpRight, LayoutDashboard } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { CarteraAntiguedad } from '@/components/finanzas/cartera-antiguedad';
 import { GraficaIngresos } from '@/components/finanzas/grafica-ingresos';
 import type {
@@ -166,6 +167,7 @@ export default function Inicio({
                         {finanzas && (
                             <Indicador
                                 className="col-span-2 md:flex-[1.4] md:pr-8"
+                                orden={0}
                                 etiqueta={`Ingresos de ${mesActual}`}
                                 valor={ingresosMes}
                                 formato="moneda"
@@ -196,6 +198,7 @@ export default function Inicio({
                             <Indicador
                                 className="md:flex-1 md:px-8"
                                 etiqueta="Cartera vencida"
+                                orden={1}
                                 valor={Number(finanzas.cartera.total)}
                                 formato="moneda"
                                 contexto={`${formatoNumero(finanzas.cartera.alumnos)} alumnos con adeudo`}
@@ -205,6 +208,7 @@ export default function Inicio({
                             <Indicador
                                 className="md:flex-1 md:px-8"
                                 etiqueta="Alumnos al corriente"
+                                orden={2}
                                 valor={alCorriente}
                                 formato="porcentaje"
                                 contexto={`${formatoNumero(finanzas.corriente.alCorriente)} de ${formatoNumero(finanzas.corriente.activos)}`}
@@ -214,6 +218,7 @@ export default function Inicio({
                             <Indicador
                                 className="md:flex-1 md:px-8"
                                 etiqueta="Alumnos activos"
+                                orden={3}
                                 valor={alumnos.activos}
                                 contexto={
                                     <>
@@ -239,6 +244,7 @@ export default function Inicio({
                             <Indicador
                                 className="md:flex-1 md:pl-8"
                                 etiqueta="Ocupación de grupos"
+                                orden={4}
                                 valor={ocupado}
                                 formato="porcentaje"
                                 contexto={`${formatoNumero(ocupacion.inscritos)} de ${formatoNumero(ocupacion.cupo)} lugares${ocupacion.llenos > 0 ? `, ${ocupacion.llenos} grupos llenos` : ''}`}
@@ -247,7 +253,10 @@ export default function Inicio({
                     </section>
 
                     {finanzas && (
-                        <div className="grid gap-x-10 gap-y-8 py-8 lg:grid-cols-5">
+                        <div
+                            className="entrada-escalonada grid gap-x-10 gap-y-8 py-8 lg:grid-cols-5"
+                            style={{ '--i': 9 } as CSSProperties}
+                        >
                             <section
                                 className="min-w-0 lg:col-span-3"
                                 aria-labelledby="titulo-ingresos"
@@ -264,11 +273,11 @@ export default function Inicio({
                                     </h2>
                                     <Link
                                         href="/finanzas"
-                                        className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                                        className="group/enlace inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
                                     >
                                         Cobranza{' '}
                                         <ArrowUpRight
-                                            className="size-3.5"
+                                            className="size-3.5 transition-transform duration-200 ease-[var(--ease-salida)] motion-safe:group-hover/enlace:translate-x-px motion-safe:group-hover/enlace:-translate-y-px"
                                             aria-hidden="true"
                                         />
                                     </Link>
@@ -309,8 +318,9 @@ export default function Inicio({
                     {(pagosRecientes ||
                         (ocupacion && ocupacion.niveles.length > 0)) && (
                         <div
+                            style={{ '--i': 11 } as CSSProperties}
                             className={cn(
-                                'grid gap-x-10 gap-y-8 border-t border-border pt-7',
+                                'entrada-escalonada grid gap-x-10 gap-y-8 border-t border-border pt-7',
                                 pagosRecientes && ocupacion
                                     ? 'lg:grid-cols-5'
                                     : '',
@@ -330,11 +340,11 @@ export default function Inicio({
                                         </h2>
                                         <Link
                                             href="/finanzas/pagos"
-                                            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                                            className="group/enlace inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
                                         >
                                             Todos los pagos{' '}
                                             <ArrowUpRight
-                                                className="size-3.5"
+                                                className="size-3.5 transition-transform duration-200 ease-[var(--ease-salida)] motion-safe:group-hover/enlace:translate-x-px motion-safe:group-hover/enlace:-translate-y-px"
                                                 aria-hidden="true"
                                             />
                                         </Link>
@@ -349,7 +359,7 @@ export default function Inicio({
                                                 <li key={p.id}>
                                                     <Link
                                                         href={`/finanzas/estado-cuenta/${p.alumno.id}`}
-                                                        className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-accent/60"
+                                                        className="group/pago -mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors duration-150 hover:bg-accent/60"
                                                     >
                                                         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-[11px] font-semibold text-secondary-foreground">
                                                             {iniciales(
@@ -396,7 +406,7 @@ export default function Inicio({
                                         Ocupación por nivel
                                     </h2>
                                     <ul className="grid gap-4">
-                                        {ocupacion.niveles.map((n) => {
+                                        {ocupacion.niveles.map((n, i) => {
                                             const fraccion =
                                                 n.cupo > 0
                                                     ? Math.min(
@@ -429,14 +439,17 @@ export default function Inicio({
                                                     <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                                                         <div
                                                             className={cn(
-                                                                'h-full rounded-full',
+                                                                'crecer-x h-full rounded-full',
                                                                 fraccion >= 0.95
                                                                     ? 'bg-brass'
                                                                     : 'bg-primary',
                                                             )}
-                                                            style={{
-                                                                width: `${fraccion * 100}%`,
-                                                            }}
+                                                            style={
+                                                                {
+                                                                    width: `${fraccion * 100}%`,
+                                                                    '--i': i,
+                                                                } as CSSProperties
+                                                            }
                                                         />
                                                     </div>
                                                 </li>

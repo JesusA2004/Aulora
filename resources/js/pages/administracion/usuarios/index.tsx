@@ -11,7 +11,7 @@ import {
     UserX,
     Users,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import RolController from '@/actions/App/Http/Controllers/Administracion/RolController';
 import UsuarioController from '@/actions/App/Http/Controllers/Administracion/UsuarioController';
 import { BarraUso } from '@/components/administracion/barra-uso';
@@ -71,6 +71,9 @@ export default function Usuarios({
     }>({ abierto: false, usuario: null });
     const [accion, setAccion] = useState<Accion>(null);
     const [procesando, setProcesando] = useState(false);
+    // El ancho de pantalla solo existe en el navegador; antes de montar se usa la vista compacta.
+    const [ancho, setAncho] = useState<boolean | null>(null);
+    useEffect(() => setAncho(window.innerWidth >= 768), []);
     const lleno = limite !== null && totales.activos >= limite;
 
     const ejecutar = (
@@ -327,6 +330,7 @@ export default function Usuarios({
             />
 
             <TablaDatos
+                key={ancho === null ? 'servidor' : 'cliente'}
                 columnas={columnas}
                 datos={usuarios.data}
                 idFila={(u) => String(u.id)}
@@ -340,12 +344,8 @@ export default function Usuarios({
                 }
                 claveAlmacen="administracion-usuarios"
                 visibilidadInicial={{
-                    dos_pasos:
-                        typeof window !== 'undefined' &&
-                        window.innerWidth >= 768,
-                    ultimo_acceso:
-                        typeof window !== 'undefined' &&
-                        window.innerWidth >= 768,
+                    dos_pasos: ancho === true,
+                    ultimo_acceso: ancho === true,
                 }}
                 herramientas={
                     <>

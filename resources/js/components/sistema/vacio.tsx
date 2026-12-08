@@ -23,7 +23,7 @@ export function Vacio({
     return (
         <div
             className={cn(
-                'flex flex-col items-center justify-center text-center',
+                'flex animate-aparecer flex-col items-center justify-center text-center',
                 compacto ? 'gap-2 px-4 py-8' : 'gap-3 px-6 py-16',
                 className,
             )}

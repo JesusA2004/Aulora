@@ -201,7 +201,7 @@ export function BarraLateral({
                             type="button"
                             onClick={() => setVerPendientes((v) => !v)}
                             aria-expanded={verPendientes}
-                            className="flex w-full items-center justify-between rounded-md px-2.5 py-1 text-xs font-medium text-sidebar-foreground/55 hover:text-sidebar-foreground"
+                            className="flex w-full items-center justify-between rounded-md px-2.5 py-1 text-xs font-medium text-sidebar-foreground/55 transition-colors duration-150 hover:text-sidebar-foreground"
                         >
                             Módulos en preparación ({pendientes.length})
                             <ChevronDown
@@ -256,11 +256,11 @@ export function BarraLateral({
                         aria-label={
                             colapsada ? 'Expandir menú' : 'Contraer menú'
                         }
-                        className="grid size-8 shrink-0 place-items-center rounded-md text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-white"
+                        className="grid size-8 shrink-0 place-items-center rounded-md text-sidebar-foreground/60 transition-colors duration-150 hover:bg-sidebar-accent hover:text-white"
                     >
                         <ChevronsLeft
                             className={cn(
-                                'size-4 transition-transform',
+                                'size-4 transition-transform duration-200 ease-[var(--ease-salida)]',
                                 colapsada && 'rotate-180',
                             )}
                             aria-hidden="true"
@@ -304,7 +304,7 @@ function ElementoNav({
                 aria-current={activa ? 'page' : undefined}
                 title={colapsada ? entrada.titulo : undefined}
                 className={cn(
-                    'relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] transition-colors',
+                    'group/nav relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] transition-[background-color,color] duration-150 ease-[var(--ease-salida)] outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
                     activa
                         ? 'font-semibold text-white'
                         : 'text-sidebar-foreground/85 hover:bg-sidebar-accent/50 hover:text-white',
@@ -313,8 +313,10 @@ function ElementoNav({
             >
                 <Icono
                     className={cn(
-                        'size-[17px] shrink-0',
-                        activa && 'text-sidebar-primary',
+                        'size-[17px] shrink-0 transition-transform duration-200 ease-[var(--ease-salida)]',
+                        activa
+                            ? 'text-sidebar-primary'
+                            : 'motion-safe:group-hover/nav:translate-x-0.5',
                     )}
                     aria-hidden="true"
                 />
@@ -362,7 +364,7 @@ function MenuUsuario({ colapsada }: { colapsada: boolean }) {
         <DropdownMenu>
             <DropdownMenuTrigger
                 className={cn(
-                    'flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1.5 text-left outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+                    'flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors duration-150 outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring',
                     colapsada && 'flex-none',
                 )}
             >

@@ -8,7 +8,7 @@ import {
     Plus,
     Trash2,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     ErroresGenerales,
     Interruptor,
@@ -50,8 +50,11 @@ type FormCiclo = {
 };
 
 /** Avance del ciclo hoy: 0 a 1, o null si no ha empezado o ya terminó. */
-function avance(c: Ciclo): number | null {
-    const hoy = new Date();
+function avance(c: Ciclo, hoy: Date | null): number | null {
+    if (!hoy) {
+        return null;
+    }
+
     const inicio = new Date(`${c.inicia_en}T00:00:00`);
     const fin = new Date(`${c.termina_en}T23:59:59`);
 
@@ -68,6 +71,9 @@ export default function Ciclos({ ciclos }: { ciclos: Ciclo[] }) {
     const { puede } = usePermisos();
     const gestionar = puede('estructura.gestionar');
     const [editando, setEditando] = useState<Ciclo | 'nuevo' | null>(null);
+    // La fecha de hoy solo se conoce en el navegador: así el HTML del servidor y el del cliente coinciden.
+    const [hoy, setHoy] = useState<Date | null>(null);
+    useEffect(() => setHoy(new Date()), []);
     const [marcando, setMarcando] = useState<Ciclo | null>(null);
     const [eliminando, setEliminando] = useState<Ciclo | null>(null);
     const [procesando, setProcesando] = useState(false);
@@ -121,7 +127,7 @@ export default function Ciclos({ ciclos }: { ciclos: Ciclo[] }) {
             ) : (
                 <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface shadow-xs">
                     {ciclos.map((c) => {
-                        const progreso = avance(c);
+                        const progreso = avance(c, hoy);
 
                         return (
                             <li

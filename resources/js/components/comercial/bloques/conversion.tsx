@@ -10,6 +10,8 @@ import type {
 } from '@/components/comercial/bloques/tipos';
 import {
     Accion,
+    claseFoco,
+    moverFoco,
     ListaPuntos,
     Parrafos,
     Seccion,
@@ -157,11 +159,13 @@ export function BloquePlanes({
                         <li
                             key={plan.clave}
                             data-animar
+                            onPointerMove={moverFoco}
                             className={cn(
-                                'flex flex-col rounded-[24px] p-6 sm:p-8',
+                                claseFoco,
+                                'flex flex-col rounded-[24px] p-6 transition-[translate,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 motion-reduce:hover:translate-y-0 sm:p-8',
                                 oscuro
                                     ? 'bg-white/6 ring-1 ring-white/10'
-                                    : 'bg-white shadow-[0_0_0_1px_rgb(30_32_35/0.08),0_12px_32px_-24px_rgb(30_32_35/0.4)]',
+                                    : 'bg-white shadow-[0_0_0_1px_rgb(30_32_35/0.08),0_12px_32px_-24px_rgb(30_32_35/0.4)] hover:shadow-[0_0_0_1px_rgb(30_32_35/0.14),0_28px_48px_-28px_rgb(30_32_35/0.45)]',
                             )}
                         >
                             <h3 className="font-display text-[1.4rem] font-bold tracking-[-0.02em]">
@@ -828,9 +832,9 @@ export function BloquePreguntas({
                                         onClick={() =>
                                             setAbierta(abiertaAhora ? null : i)
                                         }
-                                        className="flex w-full items-start gap-4 py-5 text-left font-display text-[1.1rem] font-bold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-laton-400 sm:text-[1.2rem]"
+                                        className="group/pregunta flex w-full items-start gap-4 py-5 text-left font-display text-[1.1rem] font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-laton-400 sm:text-[1.2rem]"
                                     >
-                                        <span className="flex-1">
+                                        <span className="flex-1 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/pregunta:translate-x-1.5 motion-reduce:group-hover/pregunta:translate-x-0">
                                             {p.pregunta}
                                         </span>
                                         <motion.span
@@ -838,15 +842,24 @@ export function BloquePreguntas({
                                                 rotate: abiertaAhora ? 45 : 0,
                                             }}
                                             transition={{ duration: 0.2 }}
-                                            className="mt-0.5 inline-flex"
+                                            className={cn(
+                                                'mt-0 grid size-7 shrink-0 place-items-center rounded-full transition-colors duration-200',
+                                                abiertaAhora
+                                                    ? 'bg-laton-400'
+                                                    : oscuro
+                                                      ? 'group-hover/pregunta:bg-white/10'
+                                                      : 'group-hover/pregunta:bg-tinta/[0.06]',
+                                            )}
                                         >
                                             <Plus
                                                 aria-hidden="true"
                                                 className={cn(
-                                                    'size-5',
-                                                    oscuro
-                                                        ? 'text-laton-300'
-                                                        : 'text-bosque-600',
+                                                    'size-4',
+                                                    abiertaAhora
+                                                        ? 'text-tinta'
+                                                        : oscuro
+                                                          ? 'text-laton-300'
+                                                          : 'text-tinta/60',
                                                 )}
                                             />
                                         </motion.span>
@@ -997,12 +1010,19 @@ export function BloqueContacto({
                     oscuro ? 'text-[#c9ccd1]' : 'text-tinta/70',
                 )}
             />
-            <ul className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
+            <ul className="mt-10 grid gap-4 md:grid-cols-3">
                 {(contenido.canales ?? []).map((c, i) => (
                     <li
                         key={`${c.etiqueta}${i}`}
                         data-animar
-                        className="flex flex-col"
+                        onPointerMove={moverFoco}
+                        className={cn(
+                            claseFoco,
+                            'flex flex-col rounded-[24px] p-6 transition-[translate,background-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 motion-reduce:hover:translate-y-0',
+                            oscuro
+                                ? 'bg-white/5 hover:bg-white/8'
+                                : 'bg-white/70 shadow-[0_0_0_1px_rgb(30_32_35/0.06)] hover:bg-white hover:shadow-[0_0_0_1px_rgb(30_32_35/0.1),0_20px_40px_-28px_rgb(30_32_35/0.45)]',
+                        )}
                     >
                         <h3 className="font-display text-xl font-bold tracking-tight">
                             {c.etiqueta}

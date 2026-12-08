@@ -15,8 +15,8 @@ import {
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Check } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import type { ReactNode } from 'react';
-import { useRef, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
     DropdownMenu,
     DropdownMenuCheckboxItem,
@@ -47,6 +47,8 @@ declare module '@tanstack/react-table' {
 
 const ALTO_FILA = 44;
 const UMBRAL_VIRTUAL = 120;
+/** Solo las primeras filas entran escalonadas; el resto aparece de inmediato. */
+const FILAS_ANIMADAS = 12;
 
 /**
  * Tabla de datos del sistema (TanStack Table). Densidad cómoda, encabezado
@@ -102,23 +104,30 @@ export function TablaDatos<T>({
 }) {
     const [ordenLocal, setOrdenLocal] = useState<SortingState>([]);
     const [seleccionLocal, setSeleccionLocal] = useState<RowSelectionState>({});
-    const [visibilidad, setVisibilidad] = useState<VisibilityState>(() => {
-        if (claveAlmacen && typeof window !== 'undefined') {
+    // Empieza igual en servidor y navegador; las preferencias guardadas y las
+    // que dependen del ancho de pantalla se aplican después de montar, para
+    // que la hidratación no encuentre diferencias.
+    const [visibilidad, setVisibilidad] = useState<VisibilityState>({});
+    const visibilidadAlMontar = useRef(visibilidadInicial);
+    useEffect(() => {
+        if (claveAlmacen) {
             const guardada = window.localStorage.getItem(
                 `tabla:${claveAlmacen}`,
             );
 
             if (guardada) {
                 try {
-                    return JSON.parse(guardada) as VisibilityState;
+                    setVisibilidad(JSON.parse(guardada) as VisibilityState);
+
+                    return;
                 } catch {
                     // Preferencia corrupta: se ignora.
                 }
             }
         }
 
-        return visibilidadInicial ?? {};
-    });
+        setVisibilidad(visibilidadAlMontar.current ?? {});
+    }, [claveAlmacen]);
 
     const columnasFinales: ColumnDef<T, any>[] = seleccionable
         ? [
@@ -208,7 +217,11 @@ export function TablaDatos<T>({
               }
             : { arriba: 0, abajo: 0 };
 
-    const renderFila = (fila: Row<T>, indiceVirtual?: number) => (
+    const renderFila = (
+        fila: Row<T>,
+        indiceVirtual?: number,
+        indiceEntrada?: number,
+    ) => (
         <tr
             key={fila.id}
             data-index={indiceVirtual}
@@ -225,11 +238,23 @@ export function TablaDatos<T>({
                     : undefined
             }
             className={cn(
-                'group/fila border-b border-border transition-colors last:border-b-0',
-                alSeleccionarFila && 'cursor-pointer hover:bg-accent/60',
+                'group/fila border-b border-border transition-colors duration-150 last:border-b-0',
+                alSeleccionarFila
+                    ? 'cursor-pointer hover:bg-accent/60'
+                    : 'hover:bg-muted/45',
                 'data-[state=active]:bg-accent data-[state=selected]:bg-secondary/55',
+                indiceEntrada !== undefined &&
+                    indiceEntrada < FILAS_ANIMADAS &&
+                    'entrada-escalonada',
             )}
-            style={virtual ? { height: ALTO_FILA } : undefined}
+            style={
+                virtual
+                    ? { height: ALTO_FILA }
+                    : indiceEntrada !== undefined &&
+                        indiceEntrada < FILAS_ANIMADAS
+                      ? ({ '--i': indiceEntrada } as CSSProperties)
+                      : undefined
+            }
         >
             {fila.getVisibleCells().map((celda) => (
                 <td
@@ -425,7 +450,9 @@ export function TablaDatos<T>({
                                         />
                                     ),
                                 ]
-                              : filas.map((fila) => renderFila(fila))}
+                              : filas.map((fila, i) =>
+                                    renderFila(fila, undefined, i),
+                                )}
                     </tbody>
                 </table>
                 {!cargando && filas.length === 0 && vacio}

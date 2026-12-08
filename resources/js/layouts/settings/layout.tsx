@@ -61,7 +61,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                                             activa ? 'page' : undefined
                                         }
                                         className={cn(
-                                            'flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                                            'flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-[background-color,color,box-shadow] duration-150 ease-[var(--ease-salida)]',
                                             activa
                                                 ? 'bg-surface font-semibold text-foreground shadow-sm'
                                                 : 'text-muted-foreground hover:bg-accent hover:text-foreground',

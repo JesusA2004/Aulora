@@ -1,5 +1,5 @@
 import NumberFlow from '@number-flow/react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 type Formato = 'moneda' | 'numero' | 'porcentaje';
@@ -42,6 +42,7 @@ export function Indicador({
     formato = 'numero',
     contexto,
     tendencia,
+    orden = 0,
     className,
 }: {
     etiqueta: string;
@@ -49,10 +50,15 @@ export function Indicador({
     formato?: Formato;
     contexto?: ReactNode;
     tendencia?: { texto: string; tono: 'positivo' | 'negativo' | 'neutro' };
+    /** Posición en la franja de indicadores: escalona su entrada. */
+    orden?: number;
     className?: string;
 }) {
     return (
-        <div className={cn('min-w-0', className)}>
+        <div
+            className={cn('entrada-escalonada min-w-0', className)}
+            style={{ '--i': orden * 2 } as CSSProperties}
+        >
             <p className="text-[13px] text-muted-foreground">{etiqueta}</p>
             <p className="mt-1 font-display text-[1.9rem] leading-none font-bold tracking-tight text-foreground">
                 <CifraAnimada valor={valor} formato={formato} />

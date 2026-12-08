@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import type {
@@ -25,6 +25,8 @@ import {
     Seccion,
     TituloSeccion,
     campoFondo,
+    claseFoco,
+    moverFoco,
     esOscuro,
     textos,
 } from '@/components/comercial/primitivas';
@@ -135,8 +137,10 @@ export function BloqueModulos({
                             <li
                                 key={m.clave}
                                 data-animar
+                                onPointerMove={moverFoco}
                                 className={cn(
-                                    'p-6 sm:p-7',
+                                    claseFoco,
+                                    'group/modulo p-6 transition-colors duration-300 sm:p-7',
                                     oscuro ? 'bg-bosque-900' : 'bg-white',
                                     i === disponibles.length - 1 &&
                                         disponibles.length % 3 === 1 &&
@@ -146,8 +150,14 @@ export function BloqueModulos({
                                         'sm:max-lg:col-span-2',
                                 )}
                             >
-                                <p className="font-display text-[1.1rem] font-semibold tracking-tight">
-                                    {m.etiqueta}
+                                <p className="flex items-center font-display text-[1.1rem] font-semibold tracking-tight">
+                                    <span
+                                        aria-hidden="true"
+                                        className="h-2 w-0 rounded-full bg-laton-400 transition-[width,margin] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/modulo:mr-2 group-hover/modulo:w-2"
+                                    />
+                                    <span className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
+                                        {m.etiqueta}
+                                    </span>
                                 </p>
                                 <p
                                     className={cn(
@@ -176,10 +186,10 @@ export function BloqueModulos({
                                             key={m.clave}
                                             title={m.descripcion}
                                             className={cn(
-                                                'rounded-full border px-3.5 py-1.5 text-sm',
+                                                'cursor-default rounded-full border px-3.5 py-1.5 text-sm transition-[border-color,background-color,translate] duration-200 hover:-translate-y-0.5',
                                                 oscuro
                                                     ? 'border-papel/20 text-[#c9ccd1]'
-                                                    : 'border-tinta/12 text-tinta/70',
+                                                    : 'border-tinta/12 text-tinta/70 hover:border-tinta/30 hover:bg-white',
                                             )}
                                         >
                                             {m.etiqueta}
@@ -759,23 +769,32 @@ export function BloqueBeneficios({
                                 {perfil.titulo}
                             </p>
                             <ul className="divide-y divide-current/10 border-y border-current/10">
-                                {textos(perfil.puntos).map((p) => (
-                                    <li
+                                {textos(perfil.puntos).map((p, i) => (
+                                    <motion.li
                                         key={p}
-                                        className="flex gap-3 py-3.5 text-[16px]"
+                                        initial={{ opacity: 0, x: -10 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        transition={{
+                                            duration: 0.35,
+                                            delay: 0.08 + i * 0.06,
+                                            ease: [0.22, 1, 0.36, 1],
+                                        }}
+                                        className="group/punto flex gap-3 py-3.5 text-[16px]"
                                     >
                                         <Check
                                             aria-hidden="true"
                                             strokeWidth={2.5}
                                             className={cn(
-                                                'mt-0.5 size-[18px] shrink-0',
+                                                'mt-0.5 size-[18px] shrink-0 transition-[color,scale] duration-300 group-hover/punto:scale-125',
                                                 oscuro
                                                     ? 'text-laton-400'
-                                                    : 'text-tinta/45',
+                                                    : 'text-tinta/45 group-hover/punto:text-laton-600',
                                             )}
                                         />
-                                        {p}
-                                    </li>
+                                        <span className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/punto:translate-x-1">
+                                            {p}
+                                        </span>
+                                    </motion.li>
                                 ))}
                             </ul>
                         </motion.div>
@@ -931,11 +950,16 @@ export function BloqueMultiInstitucion({
                 </div>
 
                 {colegio && (
-                    <div data-parallax="0.05">
+                    <div data-parallax="0.05" className="relative">
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -inset-10 -z-0 rounded-full opacity-40 blur-3xl transition-[background-color] duration-700"
+                            style={{ backgroundColor: colegio.color }}
+                        />
                         <div
                             role="radiogroup"
                             aria-label="Ver el sistema como"
-                            className="mb-4 flex flex-wrap gap-2"
+                            className="relative mb-4 flex flex-wrap gap-2"
                         >
                             {colegios.map((c, i) => (
                                 <button
@@ -948,7 +972,7 @@ export function BloqueMultiInstitucion({
                                         setPlantel(0);
                                     }}
                                     className={cn(
-                                        'inline-flex h-10 items-center gap-2 rounded-full border pr-4 pl-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-laton-400',
+                                        'group/colegio relative inline-flex h-10 items-center gap-2 rounded-full border pr-4 pl-1.5 text-sm font-medium transition-[background-color,border-color,color,translate] duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-laton-400 active:scale-[0.97]',
                                         i === activo
                                             ? oscuro
                                                 ? 'border-papel bg-papel text-tinta'
@@ -959,7 +983,7 @@ export function BloqueMultiInstitucion({
                                     )}
                                 >
                                     <span
-                                        className="grid size-7 place-items-center rounded-full text-[11px] font-bold text-white"
+                                        className="grid size-7 place-items-center rounded-full text-[11px] font-bold text-white transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/colegio:rotate-[360deg]"
                                         style={{ backgroundColor: c.color }}
                                     >
                                         {inicialesColegio(c.nombre)}
@@ -1026,7 +1050,7 @@ export function BloqueMultiInstitucion({
                                                     'h-8 rounded-md border px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-laton-400',
                                                     i === plantel
                                                         ? 'border-transparent text-white'
-                                                        : 'border-tinta/12 text-tinta/70',
+                                                        : 'border-tinta/12 text-tinta/70 hover:border-tinta/30 hover:bg-white',
                                                 )}
                                                 style={
                                                     i === plantel
@@ -1178,6 +1202,7 @@ export function BloqueExpedientes({
     const oscuro = esOscuro(contenido.fondo);
     const tenue = oscuro ? 'text-[#c9ccd1]/80' : 'text-tinta/70';
 
+    const reducido = useReducedMotion();
     return (
         <Seccion
             id={contenido.ancla}
@@ -1187,9 +1212,17 @@ export function BloqueExpedientes({
             className="py-20 sm:py-28"
         >
             <div className="grid items-center gap-16 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
-                <div className="order-2 pb-10 lg:order-1">
+                <motion.div
+                    className="order-2 pb-10 lg:order-1"
+                    animate={reducido ? undefined : { y: [0, -10, 0] }}
+                    transition={{
+                        duration: 6,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                    }}
+                >
                     <DemoExpedienteMovil />
-                </div>
+                </motion.div>
                 <div className="order-1 lg:order-2">
                     <TituloSeccion>{contenido.titulo}</TituloSeccion>
                     <Parrafos
@@ -1204,15 +1237,15 @@ export function BloqueExpedientes({
                             <li
                                 key={`${p.titulo}${i}`}
                                 data-animar
-                                className="grid grid-cols-[2.5rem_1fr] gap-4"
+                                className="group/paso grid grid-cols-[2.5rem_1fr] gap-4"
                             >
                                 <span
                                     aria-hidden="true"
                                     className={cn(
-                                        'grid size-10 place-items-center rounded-full font-display text-base font-extrabold',
+                                        'grid size-10 place-items-center rounded-full font-display text-base font-bold transition-[background-color,color,scale,rotate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/paso:scale-110 group-hover/paso:-rotate-6',
                                         oscuro
                                             ? 'bg-laton-400 text-tinta'
-                                            : 'bg-bosque-800 text-papel',
+                                            : 'bg-tinta text-papel group-hover/paso:bg-laton-400 group-hover/paso:text-tinta',
                                     )}
                                 >
                                     {i + 1}

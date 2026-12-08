@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { Proximos } from '@/components/finanzas/tipos';
 import { formatoMoneda, formatoNumero } from '@/lib/formato';
 import { cn } from '@/lib/utils';
@@ -41,7 +42,7 @@ export function ProximosVencimientos({
     return (
         <div>
             <ul className="grid gap-2.5">
-                {visibles.map((d) => {
+                {visibles.map((d, i) => {
                     const fecha = aFecha(d.fecha);
                     const esHoy = fecha.getTime() === hoy.getTime();
 
@@ -68,12 +69,15 @@ export function ProximosVencimientos({
                             >
                                 <span
                                     className={cn(
-                                        'absolute inset-y-0 left-0 rounded-full',
+                                        'crecer-x absolute inset-y-0 left-0 rounded-full',
                                         esHoy ? 'bg-brass' : 'bg-primary/70',
                                     )}
-                                    style={{
-                                        width: `${Math.max(4, (Number(d.total) / mayor) * 100)}%`,
-                                    }}
+                                    style={
+                                        {
+                                            width: `${Math.max(4, (Number(d.total) / mayor) * 100)}%`,
+                                            '--i': i,
+                                        } as CSSProperties
+                                    }
                                 />
                             </span>
                             <span className="cifras text-right">
